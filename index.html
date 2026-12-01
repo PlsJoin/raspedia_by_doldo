@@ -442,6 +442,23 @@ footer {
     color: var(--sub);
 }
 
+.official-link {
+    margin-top: 10px;
+}
+
+.official-link a {
+    display: inline-block;
+    border: 1px solid var(--border);
+    background: var(--box);
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    text-decoration: none;
+}
+
+.official-link a:hover {
+    text-decoration: underline;
+}
+
 .mobile-menu {
     display: none;
     width: 100%;
@@ -725,6 +742,9 @@ input:focus-visible {
 
         <footer>
             ラスペディアは、Minecraft統合版「ラスカルサーバー」の非公式ファン百科事典です。
+            <div class="official-link">
+                <a href="https://rascalserver.duckdns.org:2481/#/" target="_blank" rel="noopener">ラスカルサーバー 公式ホームページ</a>
+            </div>
         </footer>
 
     </div>
