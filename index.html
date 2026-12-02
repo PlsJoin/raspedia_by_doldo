@@ -20,7 +20,7 @@
     --hero-dark: #083a7a;
     --btn: #0b4ea2;
     --btn-hover: #083a7a;
-    --header-bg: #0b4ea2;
+    --header-bg: #16181d;
     --bg: #dde2e8;
     --page: #fff;
     --text: #1a1d21;
@@ -30,14 +30,14 @@
     --line: #b4bcc4;
     --bluebd: #0b4ea2;
     --box: #e9eef4;
-    --boxhead: #0b4ea2;
-    --boxth: #cfdff2;
-    --notice: #eaf1fa;
-    --noticebd: #0b4ea2;
-    --hover: #eaf1fa;
+    --boxhead: #24282e;
+    --boxth: #e3e7ec;
+    --notice: #eef0f3;
+    --noticebd: #6b7680;
+    --hover: #eceff3;
     --input: #fff;
     --fs: 15px;
-    --radius: 4px;
+    --radius: 0px;
 }
 
 html[data-theme="dark"] {
@@ -45,7 +45,7 @@ html[data-theme="dark"] {
     --hero-dark: #5b9bd5;
     --btn: #1d4e89;
     --btn-hover: #2a6cb0;
-    --header-bg: #0e2a4a;
+    --header-bg: #0b0d10;
     --bg: #0d1117;
     --page: #171c22;
     --text: #e8eaed;
@@ -55,11 +55,11 @@ html[data-theme="dark"] {
     --line: #39424d;
     --bluebd: #3a5a7a;
     --box: #232b34;
-    --boxhead: #1d4e89;
-    --boxth: #2a3d57;
-    --notice: #16283d;
-    --noticebd: #4a7fb5;
-    --hover: #24344a;
+    --boxhead: #23272e;
+    --boxth: #262c34;
+    --notice: #1c2127;
+    --noticebd: #5a6570;
+    --hover: #22282f;
     --input: #1f262e;
 }
 
@@ -92,7 +92,7 @@ a:hover { text-decoration: underline; }
 
 header {
     background: var(--header-bg);
-    border-bottom: 2px solid var(--hero-dark);
+    border-bottom: 2px solid var(--hero);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -137,7 +137,7 @@ header {
     width: 100%;
     padding: 8px 40px 8px 16px;
     border: 2px solid var(--border);
-    border-radius: 8px;
+    border-radius: 0;
     background: var(--input);
     color: var(--text);
     font-family: inherit;
@@ -215,19 +215,19 @@ header {
     padding: 8px 16px 6px;
     font-size: .87em;
     font-weight: 700;
-    color: var(--hero);
+    color: var(--text);
     background: var(--page);
-    border: 1px solid var(--hero);
+    border: 1px solid var(--border);
     border-bottom: none;
-    border-radius: 4px 4px 0 0;
+    border-radius: 0;
 }
 
 main {
     background: var(--page);
-    border: 1px solid var(--hero);
+    border: 1px solid var(--border);
     padding: 24px 32px 40px;
     min-height: 560px;
-    border-radius: 0 4px 4px 4px;
+    border-radius: 0;
 }
 
 .appearance {
@@ -236,7 +236,7 @@ main {
     position: sticky;
     top: 70px;
     background: var(--page);
-    border: 1px solid var(--hero);
+    border: 1px solid var(--border);
     font-size: .93em;
     border-radius: var(--radius);
     overflow: hidden;
@@ -276,7 +276,7 @@ main {
     color: var(--text);
     background: var(--page);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 0;
     cursor: pointer;
     transition: background .15s, border-color .15s;
 }
@@ -479,7 +479,7 @@ footer {
     font-weight: 700;
     letter-spacing: .04em;
     padding: 16px 24px;
-    border-radius: 8px;
+    border-radius: 0;
     text-decoration: none;
 }
 
@@ -497,7 +497,7 @@ footer {
     border: 1px solid var(--hero-dark);
     font-family: inherit;
     font-weight: 700;
-    border-radius: 8px;
+    border-radius: 0;
     cursor: pointer;
     margin-bottom: 16px;
 }
