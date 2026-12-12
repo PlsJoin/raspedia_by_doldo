@@ -10,27 +10,27 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f3f1ea;
-  --page:#fffdf8;
-  --panel:#ebe7dc;
-  --ink:#171717;
-  --muted:#66615a;
-  --line:#d8d2c4;
-  --accent:#176b4d;
-  --accent-dark:#0f4f38;
-  --header:#111111;
+  --bg:#f8f9fa;
+  --page:#ffffff;
+  --panel:#f8f9fa;
+  --ink:#202122;
+  --muted:#54595d;
+  --line:#a2a9b1;
+  --accent:#3366cc;
+  --accent-dark:#2a4b8d;
+  --header:#ffffff;
   --fs:16px;
 }
 html[data-theme="dark"]{
-  --bg:#101210;
-  --page:#171917;
-  --panel:#20231f;
-  --ink:#f1f0eb;
-  --muted:#aaa79e;
-  --line:#343832;
-  --accent:#58b98c;
-  --accent-dark:#7acaa4;
-  --header:#080908;
+  --bg:#101418;
+  --page:#1b1f23;
+  --panel:#27292d;
+  --ink:#eaecf0;
+  --muted:#a2a9b1;
+  --line:#54595d;
+  --accent:#88a3e8;
+  --accent-dark:#a6bbf5;
+  --header:#1b1f23;
 }
 html[data-size="small"]{--fs:14px}
 html[data-size="large"]{--fs:18px}
@@ -64,8 +64,8 @@ header{
   top:0;
   z-index:100;
   background:var(--header);
-  color:#fff;
-  border-bottom:3px solid var(--accent);
+  color:var(--ink);
+  border-bottom:1px solid var(--line);
 }
 .header-inner{
   width:min(1360px,calc(100% - 40px));
@@ -83,16 +83,16 @@ header{
   font-weight:900;
   letter-spacing:.08em;
 }
-.logo-sub{font-size:12px;line-height:1.4;color:#c9c9c9;letter-spacing:.08em}
+.logo-sub{font-size:12px;line-height:1.4;color:var(--muted);letter-spacing:.08em}
 .search-box{flex:1;max-width:620px;margin-left:auto;position:relative}
 .search-box input{
   width:100%;
   height:44px;
   padding:0 44px 0 16px;
-  border:1px solid #555;
+  border:1px solid var(--line);
   border-radius:0;
-  background:#fff;
-  color:#171717;
+  background:var(--page);
+  color:var(--ink);
   outline:none;
 }
 .search-box input:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -102,24 +102,24 @@ header{
   top:50%;
   transform:translateY(-50%);
   display:flex;
-  color:#555;
+  color:var(--muted);
   pointer-events:none;
 }
 .header-controls{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.control-group{display:flex;border:1px solid #555}
+.control-group{display:flex;border:1px solid var(--line)}
 .control-group button{
   min-width:40px;
   height:40px;
   padding:0 10px;
   border:0;
-  border-right:1px solid #555;
+  border-right:1px solid var(--line);
   background:transparent;
-  color:#ddd;
+  color:var(--ink);
   font-size:13px;
   font-weight:700;
 }
 .control-group button:last-child{border-right:0}
-.control-group button:hover{background:#262626;color:#fff}
+.control-group button:hover{background:var(--panel);color:var(--ink)}
 .control-group button.active{background:var(--accent);color:#fff}
 
 .layout{
@@ -160,7 +160,7 @@ header{
 main{
   background:var(--page);
   border:1px solid var(--line);
-  border-top:6px solid var(--ink);
+  border-top:1px solid var(--line);
   padding:56px 64px 72px;
   min-height:720px;
 }
@@ -219,16 +219,16 @@ p{margin:10px 0}
   width:100%;
   margin-top:40px;
   padding:32px;
-  border:1px solid var(--ink);
-  background:var(--ink);
-  color:#fff;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--ink);
   text-align:left;
   transition:background .2s ease,transform .2s ease;
 }
-.featured:hover{background:var(--accent-dark);transform:translateY(-2px)}
-.featured small{display:block;color:#cfd8d2;font-size:13px;font-weight:700;letter-spacing:.14em;margin-bottom:8px}
+.featured:hover{border-color:var(--accent);transform:translateY(-2px)}
+.featured small{display:block;color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.14em;margin-bottom:8px}
 .featured strong{display:block;font-family:"Noto Serif JP",serif;font-size:32px;line-height:1.4}
-.featured span{display:block;color:#ddd;margin-top:8px}
+.featured span{display:block;color:var(--muted);margin-top:8px}
 .featured-arrow{font-size:40px;line-height:1}
 
 .index-list{border-top:1px solid var(--line)}
@@ -280,8 +280,9 @@ p{margin:10px 0}
 }
 .ib-title{
   padding:14px 16px;
-  background:var(--ink);
-  color:#fff;
+  background:var(--panel);
+  color:var(--ink);
+  border-bottom:1px solid var(--line);
   font-family:"Noto Serif JP",serif;
   font-size:19px;
   font-weight:700;
