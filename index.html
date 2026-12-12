@@ -3,760 +3,459 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>
-(function () {
-    if (sessionStorage.getItem("raspedia_gate") !== "3886070d5dab9dec8fc6b33e5f2a557bb636f4c8905eb00e9007787f4cace114") {
-        location.replace("login1.html");
-    }
-})();
-</script>
 <title>ラスペディア</title>
+<meta name="description" content="Minecraft統合版「ラスカルサーバー」の非公式ファン百科事典。クエスト、ジョブ、職業、スキル、ダンジョン、勢力、戦争についてまとめています。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root {
-    --hero: #0b4ea2;
-    --hero-dark: #083a7a;
-    --btn: #0b4ea2;
-    --btn-hover: #083a7a;
-    --header-bg: #16181d;
-    --bg: #dde2e8;
-    --page: #fff;
-    --text: #1a1d21;
-    --sub: #4d545c;
-    --link: #0b4ea2;
-    --border: #6b7680;
-    --line: #b4bcc4;
-    --bluebd: #0b4ea2;
-    --box: #e9eef4;
-    --boxhead: #24282e;
-    --boxth: #e3e7ec;
-    --notice: #eef0f3;
-    --noticebd: #6b7680;
-    --hover: #eceff3;
-    --input: #fff;
-    --fs: 15px;
-    --radius: 0px;
-}
-
-html[data-theme="dark"] {
-    --hero: #7fb3e8;
-    --hero-dark: #5b9bd5;
-    --btn: #1d4e89;
-    --btn-hover: #2a6cb0;
-    --header-bg: #0b0d10;
-    --bg: #0d1117;
-    --page: #171c22;
-    --text: #e8eaed;
-    --sub: #a8b0b8;
-    --link: #7fb3e8;
-    --border: #5a6570;
-    --line: #39424d;
-    --bluebd: #3a5a7a;
-    --box: #232b34;
-    --boxhead: #23272e;
-    --boxth: #262c34;
-    --notice: #1c2127;
-    --noticebd: #5a6570;
-    --hover: #22282f;
-    --input: #1f262e;
-}
-
-html[data-size="small"] { --fs: 13px; }
-html[data-size="large"] { --fs: 17px; }
-
-* { box-sizing: border-box; }
-
-html {
-    background: var(--bg);
-    scroll-behavior: smooth;
-}
-
-body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Noto Serif JP", "Yu Mincho", serif;
-    font-size: var(--fs);
-    line-height: 1.8;
-}
-
-a {
-    color: var(--link);
-    text-decoration: none;
-    cursor: pointer;
-}
-
-a:hover { text-decoration: underline; }
-
-header {
-    background: var(--header-bg);
-    border-bottom: 2px solid var(--hero);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-}
-
-.header-inner {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 10px 20px;
-    display: flex;
-    align-items: center;
-    gap: 22px;
-}
-
-.logo-box {
-    width: 190px;
-    flex-shrink: 0;
-    cursor: pointer;
-}
-
-.logo-title {
-    font-size: 1.7em;
-    font-weight: 900;
-    letter-spacing: 2px;
-    line-height: 1.25;
-    color: #fff;
-}
-
-.logo-sub {
-    font-size: .75em;
-    font-weight: 700;
-    color: rgba(255, 255, 255, .85);
-}
-
-.search-box {
-    flex: 1;
-    max-width: 560px;
-    position: relative;
-}
-
-.search-box input {
-    width: 100%;
-    padding: 8px 40px 8px 16px;
-    border: 2px solid var(--border);
-    border-radius: 0;
-    background: var(--input);
-    color: var(--text);
-    font-family: inherit;
-    font-size: 1em;
-    font-weight: 600;
-    transition: border-color .15s;
-}
-
-.search-box input:focus {
-    outline: none;
-    border-color: var(--link);
-}
-
-.search-box .search-icon {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--sub);
-    pointer-events: none;
-    display: flex;
-}
-
-.layout {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 16px 24px;
-    display: flex;
-    align-items: flex-start;
-    gap: 24px;
-}
-
-.sidebar {
-    width: 190px;
-    flex-shrink: 0;
-}
-
-.portlet {
-    margin-bottom: 18px;
-}
-
-.portlet h3 {
-    margin: 0 0 8px;
-    padding: 4px 4px 4px 8px;
-    font-size: .85em;
-    font-weight: 700;
-    color: var(--text);
-    border-bottom: 2px solid var(--hero);
-}
-
-.portlet a {
-    display: block;
-    padding: 3px 8px;
-    font-size: .93em;
-    border-radius: var(--radius);
-}
-
-.portlet a:hover {
-    background: var(--hover);
-    text-decoration: none;
-}
-
-.portlet .sub-link {
-    padding-left: 25px;
-    font-size: .87em;
-}
-
-.content-wrap {
-    flex: 1;
-    min-width: 0;
-}
-
-.tab {
-    display: inline-block;
-    padding: 8px 16px 6px;
-    font-size: .87em;
-    font-weight: 700;
-    color: var(--text);
-    background: var(--page);
-    border: 1px solid var(--border);
-    border-bottom: none;
-    border-radius: 0;
-}
-
-main {
-    background: var(--page);
-    border: 1px solid var(--border);
-    padding: 24px 32px 40px;
-    min-height: 560px;
-    border-radius: 0;
-}
-
-.appearance {
-    width: 190px;
-    flex-shrink: 0;
-    position: sticky;
-    top: 70px;
-    background: var(--page);
-    border: 1px solid var(--border);
-    font-size: .93em;
-    border-radius: var(--radius);
-    overflow: hidden;
-}
-
-.appearance h3 {
-    margin: 0;
-    padding: 8px 16px;
-    background: var(--boxhead);
-    color: #fff;
-    border-radius: 0;
-}
-
-.ap-group {
-    padding: 10px 12px;
-    border-top: 1px solid var(--line);
-}
-
-.ap-label {
-    font-size: .85em;
-    font-weight: 700;
-    color: var(--sub);
-    margin-bottom: 6px;
-}
-
-.ap-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.ap-buttons button {
-    padding: 8px 16px;
-    text-align: left;
-    font-family: inherit;
-    font-weight: 600;
-    color: var(--text);
-    background: var(--page);
-    border: 1px solid var(--border);
-    border-radius: 0;
-    cursor: pointer;
-    transition: background .15s, border-color .15s;
-}
-
-.ap-buttons button:hover {
-    background: var(--hover);
-    border-color: var(--hero);
-}
-
-.ap-buttons button.active {
-    background: var(--btn);
-    border-color: var(--hero-dark);
-    color: #fff;
-    font-weight: 700;
-}
-
-h1 {
-    margin: 0 0 8px;
-    font-size: 2em;
-    font-weight: 700;
-    line-height: 1.3;
-    border-bottom: 2px solid var(--hero);
-    padding-bottom: 8px;
-}
-
-h2 {
-    font-size: 1.45em;
-    font-weight: 700;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 8px;
-    margin: 32px 0 16px;
-}
-
-h3 {
-    font-size: 1.15em;
-    font-weight: 700;
-    margin: 24px 0 8px;
-}
-
-p { margin: 8px 0; }
-
-.tagline {
-    font-size: .8em;
-    color: var(--sub);
-    margin-bottom: 14px;
-}
-
-.hatnote {
-    font-size: .87em;
-    color: var(--sub);
-    padding-left: 20px;
-    margin-bottom: 10px;
-    font-style: italic;
-}
-
-.notice {
-    border: 1px solid var(--noticebd);
-    border-left: 4px solid var(--hero);
-    background: var(--notice);
-    padding: 16px;
-    margin: 16px 0 24px;
-    border-radius: var(--radius);
-}
-
-.infobox {
-    float: right;
-    clear: right;
-    width: 18em;
-    margin: 6px 0 14px 22px;
-    border: 1px solid var(--border);
-    background: var(--box);
-    font-size: .9em;
-    line-height: 1.6;
-    border-radius: var(--radius);
-    overflow: hidden;
-}
-
-.ib-title {
-    background: var(--boxhead);
-    color: #fff;
-    text-align: center;
-    font-weight: 700;
-    font-size: 1.1em;
-    padding: 8px;
-}
-
-.infobox table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.infobox th,
-.infobox td {
-    padding: 4px 8px;
-    vertical-align: top;
-    border-top: 1px solid var(--line);
-    text-align: left;
-}
-
-.infobox th {
-    width: 6em;
-    background: var(--boxth);
-    font-weight: 600;
-}
-
-.category-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 10px;
-}
-
-.category {
-    border: 1px solid var(--border);
-    padding: 16px;
-    text-align: center;
-    cursor: pointer;
-    color: var(--link);
-    background: var(--page);
-    border-radius: var(--radius);
-    font-weight: 700;
-    transition: background .15s, border-color .15s;
-}
-
-.category:hover {
-    background: var(--hover);
-    border-color: var(--hero);
-}
-
-.article-item {
-    padding: 8px;
-    border-bottom: 1px solid var(--line);
-}
-
-.article-item:last-child {
-    border-bottom: none;
-}
-
-.article-category {
-    color: var(--sub);
-    font-size: .8em;
-}
-
-.toc {
-    display: table;
-    min-width: 220px;
-    max-width: 100%;
-    border: 1px solid var(--border);
-    background: var(--box);
-    padding: 8px 16px;
-    margin: 16px 0 22px;
-    border-radius: var(--radius);
-}
-
-.toc-title {
-    text-align: center;
-    font-weight: 700;
-}
-
-.toc ol {
-    margin: 4px 0;
-    padding-left: 1.4em;
-}
-
-.toc li {
-    margin: 2px 0;
-}
-
-.catlinks {
-    clear: both;
-    margin-top: 30px;
-    border: 1px solid var(--border);
-    background: var(--box);
-    padding: 6px 12px;
-    font-size: .87em;
-    border-radius: var(--radius);
-}
-
-.breadcrumb {
-    font-size: .8em;
-    color: var(--sub);
-    margin-bottom: 8px;
-}
-
-footer {
-    padding: 20px 4px 30px;
-    font-size: .8em;
-    color: var(--sub);
-}
-
-.official-link {
-    margin-top: 16px;
-}
-
-.official-link a {
-    display: inline-block;
-    border: 1px solid var(--hero-dark);
-    background: var(--btn);
-    color: #fff;
-    font-size: 1.25em;
-    font-weight: 700;
-    letter-spacing: .04em;
-    padding: 16px 24px;
-    border-radius: 0;
-    text-decoration: none;
-}
-
-.official-link a:hover {
-    background: var(--btn-hover);
-    text-decoration: none;
-}
-
-.mobile-menu {
-    display: none;
-    width: 100%;
-    padding: 8px 16px;
-    background: var(--btn);
-    color: #fff;
-    border: 1px solid var(--hero-dark);
-    font-family: inherit;
-    font-weight: 700;
-    border-radius: 0;
-    cursor: pointer;
-    margin-bottom: 16px;
-}
-
-.search-result-count {
-    font-size: .9em;
-    color: var(--sub);
-    margin-bottom: 12px;
-}
-
-@media (max-width: 1000px) {
-    .layout {
-        flex-direction: column;
-        padding: 12px;
-    }
-
-    .sidebar,
-    .appearance {
-        width: 100%;
-    }
-
-    .appearance {
-        position: static;
-        order: 3;
-    }
-
-    .ap-buttons {
-        flex-direction: row;
-        flex-wrap: wrap;
-    }
-
-    .header-inner {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-    }
-
-    .logo-box {
-        width: 100%;
-        text-align: center;
-    }
-
-    .search-box {
-        max-width: none;
-    }
-
-    main {
-        padding: 16px;
-    }
-
-    .infobox {
-        float: none;
-        width: 100%;
-        margin: 10px 0;
-    }
-
-    .mobile-menu {
-        display: block;
-    }
-
-    .sidebar.mobile-hidden .portlet {
-        display: none;
-    }
-
-    .category-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 480px) {
-    .category-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* スマホ対応: メニューは下に回し、タップしやすくする */
-@media (max-width: 1000px) {
-    .content-wrap {
-        order: 1;
-        width: 100%;
-    }
-
-    .appearance {
-        order: 2;
-    }
-
-    .sidebar {
-        order: 3;
-        width: 100%;
-    }
-
-    .portlet a {
-        padding: 10px 8px;
-    }
-
-    .search-box input {
-        font-size: 16px;
-    }
-
-    .toc {
-        display: block;
-    }
-
-    main {
-        min-height: 0;
-    }
-}
-
-/* ===== デザイン微調整（レイアウト・構成はそのまま、見た目だけ整える） =====
-   コンドウハルキ「AIっぽいデザインの直し方」9ルールに沿って、影は使わず
-   1pxの線と主役色1色＋グレーで区切る。角丸はカード4px・ボタン8px。 */
-::selection {
-    background: var(--boxth);
-}
-
-.search-box input:focus {
-    border-color: var(--link);
-    outline: 2px solid var(--link);
-    outline-offset: 0;
-}
-
-h2 {
-    border-bottom: 2px solid var(--hero);
-    border-left: 4px solid var(--hero);
-    padding-left: 8px;
-}
-
-.article-item {
-    border-radius: var(--radius);
-    transition: background .15s;
-}
-
-.article-item:hover {
-    background: var(--hover);
-}
-
-.portlet h3 {
-    letter-spacing: .06em;
-}
-
-.portlet a {
-    font-weight: 600;
-    transition: background .15s;
-}
-
-.catlinks {
-    border-left: 4px solid var(--hero);
-    font-weight: 600;
-}
-
-footer {
-    color: var(--text);
-}
-
-a:focus-visible,
-button:focus-visible,
-input:focus-visible {
-    outline: 2px solid var(--link);
-    outline-offset: 1px;
+:root{
+  --bg:#f3f1ea;
+  --page:#fffdf8;
+  --panel:#ebe7dc;
+  --ink:#171717;
+  --muted:#66615a;
+  --line:#d8d2c4;
+  --accent:#176b4d;
+  --accent-dark:#0f4f38;
+  --header:#111111;
+  --fs:16px;
+}
+html[data-theme="dark"]{
+  --bg:#101210;
+  --page:#171917;
+  --panel:#20231f;
+  --ink:#f1f0eb;
+  --muted:#aaa79e;
+  --line:#343832;
+  --accent:#58b98c;
+  --accent-dark:#7acaa4;
+  --header:#080908;
+}
+html[data-size="small"]{--fs:14px}
+html[data-size="large"]{--fs:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+  font-size:var(--fs);
+  line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:var(--accent);text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+::selection{background:var(--accent);color:#fff}
+
+.progress{
+  position:fixed;
+  inset:0 auto auto 0;
+  z-index:200;
+  width:0;
+  height:3px;
+  background:var(--accent);
+}
+header{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:var(--header);
+  color:#fff;
+  border-bottom:3px solid var(--accent);
+}
+.header-inner{
+  width:min(1360px,calc(100% - 40px));
+  min-height:72px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  gap:32px;
+}
+.logo-box{flex:0 0 auto;cursor:pointer;padding:10px 0}
+.logo-title{
+  font-family:"Noto Serif JP",serif;
+  font-size:30px;
+  line-height:1.2;
+  font-weight:900;
+  letter-spacing:.08em;
+}
+.logo-sub{font-size:12px;line-height:1.4;color:#c9c9c9;letter-spacing:.08em}
+.search-box{flex:1;max-width:620px;margin-left:auto;position:relative}
+.search-box input{
+  width:100%;
+  height:44px;
+  padding:0 44px 0 16px;
+  border:1px solid #555;
+  border-radius:0;
+  background:#fff;
+  color:#171717;
+  outline:none;
+}
+.search-box input:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.search-icon{
+  position:absolute;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  color:#555;
+  pointer-events:none;
+}
+.header-controls{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.control-group{display:flex;border:1px solid #555}
+.control-group button{
+  min-width:40px;
+  height:40px;
+  padding:0 10px;
+  border:0;
+  border-right:1px solid #555;
+  background:transparent;
+  color:#ddd;
+  font-size:13px;
+  font-weight:700;
+}
+.control-group button:last-child{border-right:0}
+.control-group button:hover{background:#262626;color:#fff}
+.control-group button.active{background:var(--accent);color:#fff}
+
+.layout{
+  width:min(1360px,calc(100% - 40px));
+  margin:0 auto;
+  padding:40px 0 72px;
+  display:grid;
+  grid-template-columns:232px minmax(0,1fr);
+  gap:48px;
+  align-items:start;
+}
+.sidebar{position:sticky;top:112px}
+.mobile-menu{display:none}
+.portlet{margin-bottom:32px}
+.portlet h3{
+  margin:0 0 10px;
+  padding-bottom:8px;
+  border-bottom:2px solid var(--ink);
+  font-size:14px;
+  line-height:1.5;
+  letter-spacing:.12em;
+}
+.portlet a{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:7px 8px;
+  color:var(--ink);
+  font-weight:500;
+  transition:background .18s ease,transform .18s ease,color .18s ease;
+}
+.portlet a::after{content:"›";color:var(--muted);opacity:0;transform:translateX(-4px);transition:opacity .18s ease,transform .18s ease}
+.portlet a:hover{background:var(--panel);color:var(--accent-dark);text-decoration:none;transform:translateX(3px)}
+.portlet a:hover::after{opacity:1;transform:none}
+.portlet .sub-link{padding-left:24px;font-size:14px;color:var(--muted)}
+
+.content-wrap{min-width:0}
+main{
+  background:var(--page);
+  border:1px solid var(--line);
+  border-top:6px solid var(--ink);
+  padding:56px 64px 72px;
+  min-height:720px;
+}
+#content.view-enter{animation:view-in .42s cubic-bezier(.22,1,.36,1) both}
+@keyframes view-in{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:none}
+}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}
+.reveal.is-visible{opacity:1;transform:none}
+
+.home-head{padding-bottom:40px;border-bottom:1px solid var(--line)}
+.home-label{font-size:13px;font-weight:700;letter-spacing:.18em;color:var(--accent);margin-bottom:16px}
+.home-title{
+  margin:0;
+  font-family:"Noto Serif JP",serif;
+  font-size:clamp(48px,7vw,88px);
+  line-height:1.15;
+  font-weight:900;
+  letter-spacing:.04em;
+}
+.home-lead{max-width:44em;margin:28px 0 0;color:var(--muted);font-size:18px}
+.pixels{display:flex;gap:6px;margin-top:36px}
+.pixels i{display:block;width:14px;height:14px;background:var(--ink)}
+.pixels i:nth-child(2){background:var(--accent)}
+.pixels i:nth-child(3){background:#b9b2a4}
+.pixels i:nth-child(4){background:var(--ink)}
+.pixels i:nth-child(5){background:var(--accent)}
+
+h1{
+  margin:0 0 12px;
+  font-family:"Noto Serif JP",serif;
+  font-size:clamp(36px,5vw,56px);
+  line-height:1.3;
+  font-weight:900;
+  letter-spacing:.03em;
+}
+h2{
+  margin:56px 0 20px;
+  padding-bottom:10px;
+  border-bottom:2px solid var(--ink);
+  font-size:28px;
+  line-height:1.4;
+  font-weight:900;
+}
+h3{font-size:20px;line-height:1.5;margin:32px 0 10px}
+p{margin:10px 0}
+.tagline{color:var(--muted);font-size:13px;margin-bottom:24px}
+.breadcrumb{color:var(--muted);font-size:13px;margin-bottom:20px}
+.hatnote{color:var(--muted);font-size:14px;margin-bottom:24px}
+.notice{
+  margin:32px 0;
+  padding:20px 24px;
+  background:var(--panel);
+  border-left:6px solid var(--accent);
+}
+
+.featured{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:32px;
+  align-items:center;
+  width:100%;
+  margin-top:40px;
+  padding:32px;
+  border:1px solid var(--ink);
+  background:var(--ink);
+  color:#fff;
+  text-align:left;
+  transition:background .2s ease,transform .2s ease;
+}
+.featured:hover{background:var(--accent-dark);transform:translateY(-2px)}
+.featured small{display:block;color:#cfd8d2;font-size:13px;font-weight:700;letter-spacing:.14em;margin-bottom:8px}
+.featured strong{display:block;font-family:"Noto Serif JP",serif;font-size:32px;line-height:1.4}
+.featured span{display:block;color:#ddd;margin-top:8px}
+.featured-arrow{font-size:40px;line-height:1}
+
+.index-list{border-top:1px solid var(--line)}
+.index-item{
+  display:grid;
+  grid-template-columns:minmax(180px,1fr) minmax(0,2fr) auto;
+  gap:32px;
+  align-items:center;
+  width:100%;
+  padding:22px 12px;
+  border:0;
+  border-bottom:1px solid var(--line);
+  background:transparent;
+  color:var(--ink);
+  text-align:left;
+  transition:background .18s ease,padding-left .18s ease;
+}
+.index-item:hover{background:var(--panel);padding-left:20px}
+.index-title{font-size:19px;font-weight:900}
+.index-desc{color:var(--muted);font-size:14px;line-height:1.7}
+.index-arrow{color:var(--accent);font-size:24px}
+
+.article-item{
+  display:grid;
+  grid-template-columns:minmax(180px,1fr) auto;
+  gap:24px;
+  align-items:center;
+  width:100%;
+  padding:16px 12px;
+  border:0;
+  border-bottom:1px solid var(--line);
+  background:transparent;
+  color:var(--ink);
+  text-align:left;
+  transition:background .18s ease,padding-left .18s ease;
+}
+.article-item:hover{background:var(--panel);padding-left:20px}
+.article-title{font-weight:900}
+.article-category{color:var(--muted);font-size:13px}
+
+.infobox{
+  float:right;
+  clear:right;
+  width:320px;
+  margin:8px 0 28px 40px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  font-size:14px;
+}
+.ib-title{
+  padding:14px 16px;
+  background:var(--ink);
+  color:#fff;
+  font-family:"Noto Serif JP",serif;
+  font-size:19px;
+  font-weight:700;
+  text-align:center;
+}
+.infobox table{width:100%;border-collapse:collapse}
+.infobox th,.infobox td{padding:10px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.infobox th{width:112px;color:var(--muted);font-weight:700}
+.toc{
+  display:table;
+  min-width:260px;
+  max-width:100%;
+  margin:32px 0;
+  padding:18px 24px;
+  border:1px solid var(--line);
+  background:var(--panel);
+}
+.toc-title{font-weight:900;margin-bottom:8px}
+.toc ol{margin:0;padding-left:1.4em}
+.toc li{margin:4px 0}
+.catlinks{
+  clear:both;
+  margin-top:56px;
+  padding:14px 18px;
+  border-left:6px solid var(--accent);
+  background:var(--panel);
+  font-size:14px;
+  font-weight:700;
+}
+.search-result-count{color:var(--muted);margin-bottom:16px}
+
+footer{padding:32px 0 0;color:var(--muted);font-size:14px}
+.official-link{margin-top:20px}
+.official-link a{
+  display:inline-flex;
+  align-items:center;
+  gap:16px;
+  padding:14px 20px;
+  border:1px solid var(--accent-dark);
+  background:var(--accent);
+  color:#fff;
+  font-weight:900;
+  transition:background .18s ease,transform .18s ease;
+}
+.official-link a:hover{background:var(--accent-dark);text-decoration:none;transform:translateY(-2px)}
+
+a:focus-visible,button:focus-visible,input:focus-visible{
+  outline:3px solid var(--accent);
+  outline-offset:2px;
+}
+
+@media (max-width:1080px){
+  .header-inner{flex-wrap:wrap;padding:12px 0;gap:12px 20px}
+  .search-box{order:3;flex-basis:100%;max-width:none;margin-left:0}
+  .header-controls{margin-left:auto}
+  .layout{grid-template-columns:1fr;gap:24px;padding-top:24px}
+  .sidebar{position:static}
+  .mobile-menu{
+    display:block;
+    width:100%;
+    padding:12px 16px;
+    border:1px solid var(--ink);
+    background:var(--page);
+    color:var(--ink);
+    font-weight:900;
+    text-align:left;
+  }
+  .sidebar.mobile-hidden .portlet{display:none}
+  .portlet{margin-top:24px}
+  main{padding:40px 32px 56px;min-height:0}
+}
+@media (max-width:720px){
+  .header-inner,.layout{width:calc(100% - 24px)}
+  .logo-title{font-size:25px}
+  .logo-sub{display:none}
+  .header-controls{gap:6px}
+  .control-group button{min-width:34px;padding:0 7px}
+  main{padding:32px 20px 48px}
+  .home-lead{font-size:16px}
+  .featured{grid-template-columns:1fr;padding:24px}
+  .featured-arrow{display:none}
+  .index-item{grid-template-columns:1fr auto;gap:8px 16px}
+  .index-desc{grid-column:1 / -1}
+  .article-item{grid-template-columns:1fr;gap:2px}
+  .infobox{float:none;width:100%;margin:24px 0}
+  .toc{display:block;min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
 }
 </style>
 </head>
 <body>
+<div class="progress" id="progress"></div>
 
 <header>
-    <div class="header-inner">
-        <div class="logo-box" onclick="showHome()">
-            <div class="logo-title">ラスペディア</div>
-            <div class="logo-sub">ラスカルサーバー百科事典</div>
-        </div>
-
-        <div class="search-box">
-            <input
-                type="text"
-                id="searchInput"
-                placeholder="ラスペディア内を検索"
-                oninput="searchArticles()"
-                autocomplete="off"
-            >
-            <span class="search-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>
-        </div>
+  <div class="header-inner">
+    <div class="logo-box" onclick="showHome()" role="button" tabindex="0" aria-label="メインページへ戻る">
+      <div class="logo-title">ラスペディア</div>
+      <div class="logo-sub">ラスカルサーバー百科事典</div>
     </div>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="記事を検索" oninput="searchArticles()" autocomplete="off" aria-label="記事を検索">
+      <span class="search-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>
+    </div>
+
+    <div class="header-controls" aria-label="表示設定">
+      <div class="control-group" aria-label="文字の大きさ">
+        <button data-size-btn="small" onclick="setSize('small')">小</button>
+        <button data-size-btn="standard" onclick="setSize('standard')">標準</button>
+        <button data-size-btn="large" onclick="setSize('large')">大</button>
+      </div>
+      <div class="control-group" aria-label="色">
+        <button data-theme-btn="light" onclick="setTheme('light')">明</button>
+        <button data-theme-btn="dark" onclick="setTheme('dark')">暗</button>
+      </div>
+    </div>
+  </div>
 </header>
 
 <div class="layout">
+  <aside class="sidebar mobile-hidden" id="sidebar">
+    <button class="mobile-menu" onclick="toggleSidebar()">目次を開く</button>
 
-    <aside class="sidebar" id="sidebar">
-
-        <button class="mobile-menu" onclick="toggleSidebar()">
-            メニューを開く / 閉じる
-        </button>
-
-        <div class="portlet">
-            <h3>案内</h3>
-            <a onclick="showHome()">メインページ</a>
-        </div>
-
-        <div class="portlet">
-            <h3>ラスカルサーバー</h3>
-            <a onclick="showArticle('ラスカルサーバーとは')">ラスカルサーバーとは</a>
-        </div>
-
-        <div class="portlet">
-            <h3>クエスト</h3>
-            <a onclick="showList('quest')">クエスト</a>
-            <a class="sub-link" onclick="showArticle('デイリークエスト')">デイリークエスト</a>
-            <a class="sub-link" onclick="showArticle('ウィークリークエスト')">ウィークリークエスト</a>
-        </div>
-
-        <div class="portlet">
-            <h3>ゲームシステム</h3>
-            <a onclick="showArticle('ジョブ')">ジョブ</a>
-            <a onclick="showList('occupation')">職業</a>
-            <a onclick="showList('skill')">スキル</a>
-            <a onclick="showArticle('ダンジョン')">ダンジョン</a>
-            <a onclick="showArticle('勢力')">勢力</a>
-            <a onclick="showArticle('戦争')">戦争</a>
-        </div>
-
-    </aside>
-
-    <div class="content-wrap">
-
-        <div class="tab" id="tabMain">メインページ</div>
-
-        <main>
-            <div id="content"></div>
-        </main>
-
-        <footer>
-            ラスペディアは、Minecraft統合版「ラスカルサーバー」の非公式ファン百科事典です。
-            <div class="official-link">
-                <a href="https://rascalserver.duckdns.org:2481/#/" target="_blank" rel="noopener">ラスカルサーバー 公式ホームページ</a>
-            </div>
-        </footer>
-
+    <div class="portlet">
+      <h3>案内</h3>
+      <a onclick="showHome()">メインページ</a>
     </div>
 
-    <aside class="appearance">
-        <h3>外観</h3>
+    <div class="portlet">
+      <h3>ラスカルサーバー</h3>
+      <a onclick="showArticle('ラスカルサーバーとは')">ラスカルサーバーとは</a>
+    </div>
 
-        <div class="ap-group">
-            <div class="ap-label">テキスト</div>
-            <div class="ap-buttons">
-                <button data-size-btn="small" onclick="setSize('small')">小</button>
-                <button data-size-btn="standard" onclick="setSize('standard')">標準</button>
-                <button data-size-btn="large" onclick="setSize('large')">大</button>
-            </div>
-        </div>
+    <div class="portlet">
+      <h3>クエスト</h3>
+      <a onclick="showList('quest')">クエスト一覧</a>
+      <a class="sub-link" onclick="showArticle('デイリークエスト')">デイリークエスト</a>
+      <a class="sub-link" onclick="showArticle('ウィークリークエスト')">ウィークリークエスト</a>
+    </div>
 
-        <div class="ap-group">
-            <div class="ap-label">色</div>
-            <div class="ap-buttons">
-                <button data-theme-btn="light" onclick="setTheme('light')">ライト</button>
-                <button data-theme-btn="dark" onclick="setTheme('dark')">ダーク</button>
-            </div>
-        </div>
-    </aside>
+    <div class="portlet">
+      <h3>ゲームシステム</h3>
+      <a onclick="showArticle('ジョブ')">ジョブ</a>
+      <a onclick="showList('occupation')">職業</a>
+      <a onclick="showList('skill')">スキル</a>
+      <a onclick="showArticle('ダンジョン')">ダンジョン</a>
+      <a onclick="showArticle('勢力')">勢力</a>
+      <a onclick="showArticle('戦争')">戦争</a>
+    </div>
+  </aside>
 
+  <div class="content-wrap">
+    <main>
+      <div id="content"></div>
+    </main>
+
+    <footer>
+      ラスペディアは、Minecraft統合版「ラスカルサーバー」の非公式ファン百科事典です。
+      <div class="official-link">
+        <a href="https://rascalserver.duckdns.org:2481/#/" target="_blank" rel="noopener">ラスカルサーバー公式ホームページ <span aria-hidden="true">›</span></a>
+      </div>
+    </footer>
+  </div>
 </div>
 
 <script src="data/system/server.js"></script>
@@ -774,297 +473,310 @@ const searchInput = document.getElementById("searchInput");
 const PREF_KEY = "laspedia_appearance";
 
 function getAllArticles() {
-    const data = window.LaspediaData || {};
-    const list = [];
-    for (const key of Object.keys(data)) {
-        if (Array.isArray(data[key])) {
-            list.push(...data[key]);
-        }
-    }
-    return list;
+  const data = window.LaspediaData || {};
+  const list = [];
+  for (const key of Object.keys(data)) {
+    if (Array.isArray(data[key])) list.push(...data[key]);
+  }
+  return list;
 }
 
 function loadPref() {
-    try {
-        const saved = JSON.parse(localStorage.getItem(PREF_KEY));
-        return {
-            size: saved?.size || "standard",
-            theme: saved?.theme || "light"
-        };
-    } catch (e) {
-        return { size: "standard", theme: "light" };
-    }
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREF_KEY));
+    return {
+      size: saved?.size || "standard",
+      theme: saved?.theme || "light"
+    };
+  } catch (e) {
+    return { size: "standard", theme: "light" };
+  }
 }
 
 let pref = loadPref();
 
 function savePref() {
-    localStorage.setItem(PREF_KEY, JSON.stringify(pref));
+  localStorage.setItem(PREF_KEY, JSON.stringify(pref));
 }
 
 function applyPref() {
-    document.documentElement.setAttribute("data-size", pref.size);
-    document.documentElement.setAttribute("data-theme", pref.theme);
-
-    document.querySelectorAll("[data-size-btn]").forEach(button => {
-        button.classList.toggle("active", button.dataset.sizeBtn === pref.size);
-    });
-
-    document.querySelectorAll("[data-theme-btn]").forEach(button => {
-        button.classList.toggle("active", button.dataset.themeBtn === pref.theme);
-    });
+  document.documentElement.setAttribute("data-size", pref.size);
+  document.documentElement.setAttribute("data-theme", pref.theme);
+  document.querySelectorAll("[data-size-btn]").forEach(button => {
+    button.classList.toggle("active", button.dataset.sizeBtn === pref.size);
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(button => {
+    button.classList.toggle("active", button.dataset.themeBtn === pref.theme);
+  });
 }
 
 function setSize(value) {
-    pref.size = value;
-    savePref();
-    applyPref();
+  pref.size = value;
+  savePref();
+  applyPref();
 }
 
 function setTheme(value) {
-    pref.theme = value;
-    savePref();
-    applyPref();
+  pref.theme = value;
+  savePref();
+  applyPref();
 }
 
 function toggleSidebar() {
-    document.getElementById("sidebar").classList.toggle("mobile-hidden");
-}
-
-function setTab(label) {
-    document.getElementById("tabMain").textContent = label;
+  document.getElementById("sidebar").classList.toggle("mobile-hidden");
 }
 
 function escapeHtml(text) {
-    return String(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function setContent(html) {
+  content.classList.remove("view-enter");
+  void content.offsetWidth;
+  content.innerHTML = html;
+  content.classList.add("view-enter");
+  observeReveals();
+}
+
+function observeReveals() {
+  const items = content.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) {
+    items.forEach(item => item.classList.add("is-visible"));
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  items.forEach(item => observer.observe(item));
+}
+
+function indexItem(title, description) {
+  return `
+    <button class="index-item reveal" onclick="showArticle('${escapeHtml(title)}')">
+      <span class="index-title">${escapeHtml(title)}</span>
+      <span class="index-desc">${escapeHtml(description)}</span>
+      <span class="index-arrow" aria-hidden="true">›</span>
+    </button>
+  `;
 }
 
 function showHome() {
-    searchInput.value = "";
-    setTab("メインページ");
+  searchInput.value = "";
+  const articles = getAllArticles();
+  const byTitle = title => articles.find(article => article.title === title);
 
-    content.innerHTML = `
-        <h1>ラスペディアへようこそ</h1>
+  setContent(`
+    <div class="home-head">
+      <div class="home-label">ラスカルサーバー 非公式ファン百科事典</div>
+      <div class="home-title">ラスペディア</div>
+      <p class="home-lead">クエスト、ジョブ、職業、スキル、ダンジョン、勢力、戦争。ラスカルサーバーの仕組みを、記事ごとにまとめています。</p>
+      <div class="pixels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <button class="featured reveal" onclick="showArticle('ラスカルサーバーとは')">
+        <span>
+          <small>まず読む記事</small>
+          <strong>ラスカルサーバーとは</strong>
+          <span>統合版とJAVA版に対応したSMPサーバーです。参加方法もここにまとめています。</span>
+        </span>
+        <span class="featured-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
 
-        <div class="tagline">
-            出典: フリー百科事典『ラスペディア』
-        </div>
+    <h2 class="reveal">クエスト</h2>
+    <div class="index-list">
+      ${indexItem("クエスト", byTitle("クエスト")?.description || "")}
+      ${indexItem("デイリークエスト", byTitle("デイリークエスト")?.description || "")}
+      ${indexItem("ウィークリークエスト", byTitle("ウィークリークエスト")?.description || "")}
+    </div>
 
-        <div class="notice">
-            <b>ラスペディア</b>は、Minecraft統合版「ラスカルサーバー」に関する情報をまとめる非公式の百科事典です。
-            サーバーのシステムやゲーム情報などを紹介しています。
-        </div>
+    <h2 class="reveal">ゲームシステム</h2>
+    <div class="index-list">
+      ${indexItem("ジョブ", byTitle("ジョブ")?.description || "")}
+      ${indexItem("職業", byTitle("職業")?.description || "")}
+      ${indexItem("スキル", byTitle("スキル")?.description || "")}
+      ${indexItem("ダンジョン", byTitle("ダンジョン")?.description || "")}
+      ${indexItem("勢力", byTitle("勢力")?.description || "")}
+      ${indexItem("戦争", byTitle("戦争")?.description || "")}
+    </div>
 
-        <h2>ラスカルサーバー</h2>
-        <div class="category-grid">
-            <div class="category" onclick="showArticle('ラスカルサーバーとは')">ラスカルサーバーとは</div>
-        </div>
+    <h2 class="reveal">記事一覧</h2>
+    <div id="articleList"></div>
+  `);
 
-        <h2>クエスト</h2>
-        <div class="category-grid">
-            <div class="category" onclick="showList('quest')">クエスト一覧</div>
-            <div class="category" onclick="showArticle('デイリークエスト')">デイリークエスト</div>
-            <div class="category" onclick="showArticle('ウィークリークエスト')">ウィークリークエスト</div>
-        </div>
-
-        <h2>ゲームシステム</h2>
-        <div class="category-grid">
-            <div class="category" onclick="showArticle('ジョブ')">ジョブ</div>
-            <div class="category" onclick="showList('occupation')">職業</div>
-            <div class="category" onclick="showList('skill')">スキル</div>
-            <div class="category" onclick="showArticle('ダンジョン')">ダンジョン</div>
-            <div class="category" onclick="showArticle('勢力')">勢力</div>
-            <div class="category" onclick="showArticle('戦争')">戦争</div>
-        </div>
-
-        <h2>記事一覧</h2>
-        <div id="articleList"></div>
-    `;
-
-    renderArticles(getAllArticles());
-    window.scrollTo(0, 0);
+  renderArticles(articles);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function renderArticles(list) {
-    const articleList = document.getElementById("articleList");
-    if (!articleList) return;
+  const articleList = document.getElementById("articleList");
+  if (!articleList) return;
 
-    if (list.length === 0) {
-        articleList.innerHTML = "<p>記事が見つかりませんでした。</p>";
-        return;
-    }
+  if (list.length === 0) {
+    articleList.innerHTML = "<p>記事が見つかりませんでした。</p>";
+    return;
+  }
 
-    articleList.innerHTML = list.map(article => `
-        <div class="article-item">
-            <a onclick="showArticle('${escapeHtml(article.title)}')">${escapeHtml(article.title)}</a>
-            <div class="article-category">${escapeHtml(article.category)}</div>
-        </div>
-    `).join("");
+  articleList.innerHTML = list.map(article => `
+    <button class="article-item reveal" onclick="showArticle('${escapeHtml(article.title)}')">
+      <span class="article-title">${escapeHtml(article.title)}</span>
+      <span class="article-category">${escapeHtml(article.category)}</span>
+    </button>
+  `).join("");
+  observeReveals();
 }
 
 function showArticle(title) {
-    const articles = getAllArticles();
-    const article = articles.find(item => item.title === title);
-    if (!article) return;
+  const articles = getAllArticles();
+  const article = articles.find(item => item.title === title);
+  if (!article) return;
 
-    searchInput.value = "";
-    setTab(article.title);
+  searchInput.value = "";
+  const sections = article.sections || [];
+  const tocItems = ["概要", ...sections.map(section => section.title), "関連項目"];
+  const related = articles.filter(item => item.title !== article.title && item.category === article.category);
 
-    const sections = article.sections || [];
-    const tocItems = ["概要", ...sections.map(s => s.title), "関連項目"];
-
-    let infobox = "";
-    if (article.infobox) {
-        infobox = `
-            <div class="infobox">
-                <div class="ib-title">${escapeHtml(article.title)}</div>
-                <table>
-                    ${article.infobox.map(row => `
-                        <tr>
-                            <th>${escapeHtml(row[0])}</th>
-                            <td>${escapeHtml(row[1])}</td>
-                        </tr>
-                    `).join("")}
-                </table>
-            </div>
-        `;
-    }
-
-    content.innerHTML = `
-        <div class="breadcrumb">
-            <a onclick="showHome()">メインページ</a>
-            ＞ ${escapeHtml(article.category)}
-        </div>
-
-        <h1>${escapeHtml(article.title)}</h1>
-
-        <div class="tagline">
-            出典: フリー百科事典『ラスペディア』
-        </div>
-
-        <div class="hatnote">
-            この記事はラスカルサーバーに関する情報をまとめた記事です。
-        </div>
-
-        ${infobox}
-
-        <p><b>${escapeHtml(article.title)}</b>は、${escapeHtml(article.description)}</p>
-
-        <div class="toc">
-            <div class="toc-title">目次</div>
-            <ol>
-                ${tocItems.map((item, index) => `
-                    <li><a onclick="scrollToId('section-${index}')">${escapeHtml(item)}</a></li>
-                `).join("")}
-            </ol>
-        </div>
-
-        <h2 id="section-0">概要</h2>
-        <p>${escapeHtml(article.description)}</p>
-
-        ${sections.map((section, index) => `
-            <h2 id="section-${index + 1}">${escapeHtml(section.title)}</h2>
-            <p>${escapeHtml(section.text)}</p>
-        `).join("")}
-
-        <h2 id="section-${sections.length + 1}">関連項目</h2>
-        <ul>
-            ${articles
-                .filter(item => item.title !== article.title && item.category === article.category)
-                .map(item => `
-                    <li>
-                        <a onclick="showArticle('${escapeHtml(item.title)}')">${escapeHtml(item.title)}</a>
-                    </li>
-                `).join("")}
-        </ul>
-
-        <div class="catlinks">
-            カテゴリー: ${escapeHtml(article.category)}
-        </div>
+  let infobox = "";
+  if (article.infobox) {
+    infobox = `
+      <div class="infobox reveal">
+        <div class="ib-title">${escapeHtml(article.title)}</div>
+        <table>
+          ${article.infobox.map(row => `
+            <tr>
+              <th>${escapeHtml(row[0])}</th>
+              <td>${escapeHtml(row[1])}</td>
+            </tr>
+          `).join("")}
+        </table>
+      </div>
     `;
+  }
 
-    window.scrollTo(0, 0);
+  setContent(`
+    <div class="breadcrumb">
+      <a onclick="showHome()">メインページ</a> ＞ ${escapeHtml(article.category)}
+    </div>
+
+    <h1>${escapeHtml(article.title)}</h1>
+    <div class="tagline">出典：フリー百科事典『ラスペディア』</div>
+    <div class="hatnote">この記事はラスカルサーバーに関する情報をまとめた記事です。</div>
+
+    ${infobox}
+
+    <p><b>${escapeHtml(article.title)}</b>は、${escapeHtml(article.description)}</p>
+
+    <div class="toc reveal">
+      <div class="toc-title">目次</div>
+      <ol>
+        ${tocItems.map((item, index) => `
+          <li><a onclick="scrollToId('section-${index}')">${escapeHtml(item)}</a></li>
+        `).join("")}
+      </ol>
+    </div>
+
+    <h2 id="section-0" class="reveal">概要</h2>
+    <p>${escapeHtml(article.description)}</p>
+
+    ${sections.map((section, index) => `
+      <h2 id="section-${index + 1}" class="reveal">${escapeHtml(section.title)}</h2>
+      <p>${escapeHtml(section.text)}</p>
+    `).join("")}
+
+    <h2 id="section-${sections.length + 1}" class="reveal">関連項目</h2>
+    ${related.length ? `
+      <div id="articleList"></div>
+    ` : "<p>関連する記事はまだありません。</p>"}
+
+    <div class="catlinks">カテゴリー：${escapeHtml(article.category)}</div>
+  `);
+
+  if (related.length) renderArticles(related);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function scrollToId(id) {
-    const element = document.getElementById(id);
-    if (element) {
-        element.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+  const element = document.getElementById(id);
+  if (element) element.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function showList(key) {
-    const titles = {
-        quest: "クエスト",
-        occupation: "職業",
-        skill: "スキル"
-    };
-    const title = titles[key] || "一覧";
-    const list = (window.LaspediaData || {})[key] || [];
+  const titles = {
+    quest: "クエスト",
+    occupation: "職業",
+    skill: "スキル"
+  };
+  const title = titles[key] || "一覧";
+  const list = (window.LaspediaData || {})[key] || [];
 
-    searchInput.value = "";
-    setTab(title + "一覧");
+  searchInput.value = "";
+  setContent(`
+    <div class="breadcrumb">
+      <a onclick="showHome()">メインページ</a> ＞ ${escapeHtml(title)}
+    </div>
+    <h1>${escapeHtml(title)}一覧</h1>
+    <div class="tagline">出典：フリー百科事典『ラスペディア』</div>
+    <p>${escapeHtml(title)}に関する記事の一覧です。見たい記事を選んでください。</p>
+    <div id="articleList"></div>
+  `);
 
-    content.innerHTML = `
-        <div class="breadcrumb">
-            <a onclick="showHome()">メインページ</a>
-            ＞ ${escapeHtml(title)}
-        </div>
-
-        <h1>${escapeHtml(title)}一覧</h1>
-
-        <div class="tagline">
-            出典: フリー百科事典『ラスペディア』
-        </div>
-
-        <p>${escapeHtml(title)}に関する記事の一覧です。見たい記事を選んでください。</p>
-
-        <div id="articleList"></div>
-    `;
-
-    renderArticles(list);
-    window.scrollTo(0, 0);
+  renderArticles(list);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function searchArticles() {
-    const keyword = searchInput.value.trim().toLowerCase();
+  const keyword = searchInput.value.trim().toLowerCase();
+  if (keyword === "") {
+    showHome();
+    return;
+  }
 
-    if (keyword === "") {
-        showHome();
-        return;
-    }
+  const filtered = getAllArticles().filter(article =>
+    article.title.toLowerCase().includes(keyword) ||
+    article.category.toLowerCase().includes(keyword) ||
+    article.description.toLowerCase().includes(keyword) ||
+    (article.sections || []).some(section =>
+      section.title.toLowerCase().includes(keyword) ||
+      section.text.toLowerCase().includes(keyword)
+    )
+  );
 
-    setTab("検索結果");
-    const articles = getAllArticles();
+  setContent(`
+    <h1>検索結果</h1>
+    <div class="tagline">出典：フリー百科事典『ラスペディア』</div>
+    <p class="search-result-count">「${escapeHtml(keyword)}」の検索結果：${filtered.length}件</p>
+    <div id="articleList"></div>
+  `);
 
-    const filtered = articles.filter(article =>
-        article.title.toLowerCase().includes(keyword) ||
-        article.category.toLowerCase().includes(keyword) ||
-        article.description.toLowerCase().includes(keyword) ||
-        (article.sections || []).some(section =>
-            section.title.toLowerCase().includes(keyword) ||
-            section.text.toLowerCase().includes(keyword)
-        )
-    );
-
-    content.innerHTML = `
-        <h1>検索結果</h1>
-        <div class="tagline">出典: フリー百科事典『ラスペディア』</div>
-        <p class="search-result-count">「${escapeHtml(keyword)}」の検索結果：${filtered.length}件</p>
-        <div id="articleList"></div>
-    `;
-
-    renderArticles(filtered);
+  renderArticles(filtered);
 }
+
+function updateProgress() {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const ratio = max > 0 ? window.scrollY / max : 0;
+  document.getElementById("progress").style.width = `${Math.min(100, Math.max(0, ratio * 100))}%`;
+}
+
+window.addEventListener("scroll", updateProgress, { passive: true });
+window.addEventListener("resize", updateProgress);
+document.querySelector(".logo-box").addEventListener("keydown", event => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    showHome();
+  }
+});
 
 applyPref();
 showHome();
+updateProgress();
 </script>
-
 </body>
 </html>
