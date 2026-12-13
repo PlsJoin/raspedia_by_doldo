@@ -453,6 +453,18 @@ footer{padding:16px 40px 0;font-size:13px}
   .featured{padding:14px;border-color:#a7d7f9;border-radius:2px;background:#f8fcff}
   html[data-theme="dark"] .featured{background:var(--panel);border-color:var(--line)}
 }
+
+/* 密度調整 */
+body{line-height:1.65;letter-spacing:0}
+.header-inner,.layout{width:min(1280px,calc(100% - 48px))}
+.sidebar{line-height:1.5}
+.portlet h3{border-bottom:1px solid #c8ccd1;padding-bottom:4px;margin-bottom:6px}
+main{border:1px solid #c8ccd1;padding:24px 32px 40px}
+footer{border-top:1px solid #c8ccd1;margin-top:16px}
+@media (max-width:1080px){
+  .header-inner,.layout{width:calc(100% - 24px)}
+  main{padding:16px}
+}
 </style>
 </head>
 <body>
