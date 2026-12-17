@@ -118,6 +118,22 @@ html[data-theme="dark"] .editor-form input[type="text"],html[data-theme="dark"] 
 .editor-buttons button:hover{filter:brightness(.96)}
 .save-note{margin:12px 0;padding:8px 12px;border:1px solid #a7d7f9;background:#f5faff;font-size:13px}
 html[data-theme="dark"] .save-note{background:var(--panel);border-color:var(--line)}
+.wikitable-wrap{overflow-x:auto;margin:10px 0}
+.wikitable{border-collapse:collapse;background:var(--panel);font-size:13px;line-height:1.5}
+.wikitable th,.wikitable td{border:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top}
+.wikitable th{background:#eaecf0}
+html[data-theme="dark"] .wikitable th{background:#2e3136}
+.article-body ul,.article-body ol{margin:6px 0;padding-left:1.8em}
+.article-body li{margin:2px 0}
+.article-body blockquote{margin:10px 0 10px 16px;padding-left:12px;border-left:3px solid var(--line2);color:var(--muted)}
+.article-body hr{border:0;border-top:1px solid var(--line2);margin:16px 0}
+.article-body code{background:var(--panel);border:1px solid var(--line2);padding:0 4px;font-size:13px}
+.redlink{color:#ba0000}
+.related-list{margin:6px 0;padding-left:1.8em}
+.related-list li{margin:2px 0}
+.editor-preview{margin-top:18px;padding:12px 16px;border:1px solid var(--line);background:#fff}
+html[data-theme="dark"] .editor-preview{background:#101418}
+.editor-preview-label{font-size:12px;color:var(--muted);margin-bottom:6px}
 .credit-mark{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:200;pointer-events:none;background:#000;color:#fff;padding:6px 12px;font-size:13px;letter-spacing:.04em}
 </style>
 </head>
@@ -291,9 +307,10 @@ function getAllArticles() {
     for (const article of data[key]) {
       const edit = edits[article.title];
       if (edit) {
-        list.push({ ...article, title: edit.title || article.title, description: edit.description ?? article.description, sections: Array.isArray(edit.sections) ? edit.sections : article.sections, _originalTitle: article.title, _edited: true });
+        const categories = Array.isArray(edit.categories) ? edit.categories : (article.category ? [article.category] : []);
+        list.push({ ...article, title: edit.title || article.title, description: edit.description ?? article.description, sections: Array.isArray(edit.sections) ? edit.sections : article.sections, categories: categories, category: categories[0] || "未分類", related: Array.isArray(edit.related) ? edit.related : article.related, infobox: Array.isArray(edit.infobox) ? edit.infobox : article.infobox, _originalTitle: article.title, _edited: true });
       } else {
-        list.push({ ...article, _originalTitle: article.title, _edited: false });
+        list.push({ ...article, categories: article.category ? [article.category] : [], _originalTitle: article.title, _edited: false });
       }
     }
   }
@@ -363,6 +380,147 @@ function renderText(text) {
   return escapeHtml(text).replace(/\n/g, "<br>");
 }
 
+function jsArg(text) {
+  return encodeURIComponent(String(text)).replace(/'/g, "%27");
+}
+
+function renderInline(text) {
+  let html = escapeHtml(text);
+  html = html.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (match, target, label) => {
+    const name = target.trim();
+    return `<a onclick="showArticle(decodeURIComponent('${jsArg(name)}'))">${(label || name).trim()}</a>`;
+  });
+  html = html.replace(/\[(https?:\/\/[^\s\]]+)(?:\s+([^\]]+))?\]/g, (match, url, label) => {
+    return `<a href="${url}" target="_blank" rel="noopener">${(label || url).trim()}</a>`;
+  });
+  html = html.replace(/(?:'|&#039;){3}((?:(?!&#039;).)+)(?:'|&#039;){3}/g, "<b>$1</b>");
+  html = html.replace(/(?:'|&#039;){2}((?:(?!&#039;).)+)(?:'|&#039;){2}/g, "<i>$1</i>");
+  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+  return html.replace(/\n/g, "<br>");
+}
+
+function splitTableRow(line) {
+  let cells = line.trim().split("|");
+  if (cells.length && cells[0].trim() === "") cells.shift();
+  if (cells.length && cells[cells.length - 1].trim() === "") cells.pop();
+  return cells.map(cell => cell.trim());
+}
+
+function isTableSeparator(line) {
+  const cells = splitTableRow(line);
+  return cells.length > 0 && cells.every(cell => /^:?-{3,}:?$/.test(cell));
+}
+
+function renderBody(text) {
+  const lines = String(text == null ? "" : text).split("\n");
+  const out = [];
+  let paragraph = [];
+  let list = null;
+  let table = [];
+  let quote = [];
+  const flushParagraph = () => {
+    if (paragraph.length) out.push("<p>" + paragraph.map(renderInline).join("<br>") + "</p>");
+    paragraph = [];
+  };
+  const flushList = () => {
+    if (list) out.push("<" + list.type + ">" + list.items.map(item => `<li${item.indent ? ` style="margin-left:${item.indent * 18}px"` : ""}>${renderInline(item.text)}</li>`).join("") + "</" + list.type + ">");
+    list = null;
+  };
+  const flushQuote = () => {
+    if (quote.length) out.push("<blockquote>" + quote.map(renderInline).join("<br>") + "</blockquote>");
+    quote = [];
+  };
+  const flushTable = () => {
+    if (!table.length) return;
+    let rows = table;
+    let head = null;
+    if (rows.length >= 2 && isTableSeparator(rows[1])) {
+      head = splitTableRow(rows[0]);
+      rows = rows.slice(2);
+    }
+    const body = rows.filter(row => !isTableSeparator(row)).map(row =>
+      "<tr>" + splitTableRow(row).map(cell => "<td>" + renderInline(cell) + "</td>").join("") + "</tr>"
+    ).join("");
+    const headHtml = head ? "<thead><tr>" + head.map(cell => "<th>" + renderInline(cell) + "</th>").join("") + "</tr></thead>" : "";
+    out.push(`<div class="wikitable-wrap"><table class="wikitable">${headHtml}<tbody>${body}</tbody></table></div>`);
+    table = [];
+  };
+  const flushAll = () => { flushParagraph(); flushList(); flushQuote(); flushTable(); };
+  for (const rawLine of lines) {
+    const line = rawLine.replace(/\r$/, "");
+    const trimmed = line.trim();
+    if (!trimmed) { flushAll(); continue; }
+    const heading = trimmed.match(/^(#{2,4})\s+(.+)$/);
+    if (heading) {
+      flushAll();
+      const level = heading[1].length;
+      out.push(`<h${level}>${renderInline(heading[2].trim())}</h${level}>`);
+      continue;
+    }
+    if (/^-{4,}$/.test(trimmed)) { flushAll(); out.push("<hr>"); continue; }
+    if (trimmed.startsWith("|")) { flushParagraph(); flushList(); flushQuote(); table.push(trimmed); continue; }
+    flushTable();
+    const bullet = line.match(/^(\s*)[-*]\s+(.+)$/);
+    const numbered = line.match(/^(\s*)\d+[.)]\s+(.+)$/);
+    if (bullet || numbered) {
+      flushParagraph(); flushQuote();
+      const type = bullet ? "ul" : "ol";
+      const match = bullet || numbered;
+      if (!list || list.type !== type) { flushList(); list = { type: type, items: [] }; }
+      list.items.push({ indent: Math.min(3, Math.floor(match[1].length / 2)), text: match[2] });
+      continue;
+    }
+    flushList();
+    if (trimmed.startsWith(">")) { flushParagraph(); quote.push(trimmed.replace(/^>\s?/, "")); continue; }
+    flushQuote();
+    paragraph.push(trimmed);
+  }
+  flushAll();
+  return out.join("\n");
+}
+
+function infoboxHtml(article) {
+  if (!Array.isArray(article.infobox) || !article.infobox.length) return "";
+  return `
+    <div class="infobox reveal">
+      <div class="ib-title">${escapeHtml(article.title)}</div>
+      <table>
+        ${article.infobox.map(row => `
+          <tr>
+            <th>${renderInline(row[0])}</th>
+            <td>${renderInline(row[1])}</td>
+          </tr>
+        `).join("")}
+      </table>
+    </div>
+  `;
+}
+
+function relatedTitles(article, articles) {
+  if (Array.isArray(article.related)) return article.related;
+  return articles.filter(item => item.title !== article.title && item.category === article.category).map(item => item.title);
+}
+
+function relatedHtml(article, articles) {
+  const titles = relatedTitles(article, articles);
+  const seen = new Set();
+  const items = [];
+  for (const title of titles) {
+    const name = String(title).trim();
+    if (!name || name === article.title || name === article._originalTitle || seen.has(name)) continue;
+    seen.add(name);
+    const found = articles.find(item => item.title === name) || articles.find(item => item._originalTitle === name);
+    if (found) items.push(`<li><a onclick="showArticle(decodeURIComponent('${jsArg(found.title)}'))">${escapeHtml(found.title)}</a></li>`);
+    else items.push(`<li><span class="redlink">${escapeHtml(name)}</span></li>`);
+  }
+  return items.length ? `<ul class="related-list">${items.join("")}</ul>` : "<p>関連する記事はまだありません。</p>";
+}
+
+function categoriesHtml(article) {
+  const categories = Array.isArray(article.categories) && article.categories.length ? article.categories : [article.category || "未分類"];
+  return categories.map(category => escapeHtml(category)).join(" | ");
+}
+
 function setContent(html) {
   content.classList.remove("view-enter");
   void content.offsetWidth;
@@ -390,7 +548,7 @@ function observeReveals() {
 
 function indexItem(title, description) {
   return `
-    <button class="index-item reveal" onclick="showArticle('${escapeHtml(title)}')">
+    <button class="index-item reveal" onclick="showArticle(decodeURIComponent('${jsArg(title)}'))">
       <span class="index-title">${escapeHtml(title)}</span>
       <span class="index-desc">${escapeHtml(description)}</span>
       <span class="index-arrow" aria-hidden="true">›</span>
@@ -398,11 +556,16 @@ function indexItem(title, description) {
   `;
 }
 
+function indexItemArticle(article, fallbackTitle) {
+  if (!article) return indexItem(fallbackTitle, "");
+  return indexItem(article.title, article.description || "");
+}
+
 function showHome() {
   currentView = "home";
   searchInput.value = "";
   const articles = getAllArticles();
-  const byTitle = title => articles.find(article => article.title === title);
+  const byTitle = title => articles.find(article => article.title === title) || articles.find(article => article._originalTitle === title);
 
   setContent(`
     <div class="home-head">
@@ -416,20 +579,20 @@ function showHome() {
       <section class="home-box">
         <h2>クエスト</h2>
         <div class="index-list">
-          ${indexItem("クエスト", byTitle("クエスト")?.description || "")}
-          ${indexItem("デイリークエスト", byTitle("デイリークエスト")?.description || "")}
-          ${indexItem("ウィークリークエスト", byTitle("ウィークリークエスト")?.description || "")}
+          ${indexItemArticle(byTitle("クエスト"), "クエスト")}
+          ${indexItemArticle(byTitle("デイリークエスト"), "デイリークエスト")}
+          ${indexItemArticle(byTitle("ウィークリークエスト"), "ウィークリークエスト")}
         </div>
       </section>
       <section class="home-box">
         <h2>ゲームシステム</h2>
         <div class="index-list">
-          ${indexItem("ジョブ", byTitle("ジョブ")?.description || "")}
-          ${indexItem("職業", byTitle("職業")?.description || "")}
-          ${indexItem("スキル", byTitle("スキル")?.description || "")}
-          ${indexItem("ダンジョン", byTitle("ダンジョン")?.description || "")}
-          ${indexItem("勢力", byTitle("勢力")?.description || "")}
-          ${indexItem("戦争", byTitle("戦争")?.description || "")}
+          ${indexItemArticle(byTitle("ジョブ"), "ジョブ")}
+          ${indexItemArticle(byTitle("職業"), "職業")}
+          ${indexItemArticle(byTitle("スキル"), "スキル")}
+          ${indexItemArticle(byTitle("ダンジョン"), "ダンジョン")}
+          ${indexItemArticle(byTitle("勢力"), "勢力")}
+          ${indexItemArticle(byTitle("戦争"), "戦争")}
         </div>
       </section>
     </div>
@@ -452,9 +615,9 @@ function renderArticles(list) {
   }
 
   articleList.innerHTML = list.map(article => `
-    <button class="article-item reveal" onclick="showArticle('${escapeHtml(article.title)}')">
+    <button class="article-item reveal" onclick="showArticle(decodeURIComponent('${jsArg(article.title)}'))">
       <span class="article-title">${escapeHtml(article.title)}</span>
-      <span class="article-category">${escapeHtml(article.category)}</span>
+      <span class="article-category">${escapeHtml((article.categories && article.categories.join(" | ")) || article.category || "")}</span>
     </button>
   `).join("");
   observeReveals();
@@ -469,24 +632,7 @@ function showArticle(title, notice) {
   searchInput.value = "";
   const sections = article.sections || [];
   const tocItems = ["概要", ...sections.map(section => section.title), "関連項目"];
-  const related = articles.filter(item => item.title !== article.title && item.category === article.category);
-
-  let infobox = "";
-  if (article.infobox) {
-    infobox = `
-      <div class="infobox reveal">
-        <div class="ib-title">${escapeHtml(article.title)}</div>
-        <table>
-          ${article.infobox.map(row => `
-            <tr>
-              <th>${escapeHtml(row[0])}</th>
-              <td>${escapeHtml(row[1])}</td>
-            </tr>
-          `).join("")}
-        </table>
-      </div>
-    `;
-  }
+  const infobox = infoboxHtml(article);
 
   setContent(`
     <div class="breadcrumb">
@@ -494,14 +640,14 @@ function showArticle(title, notice) {
     </div>
 
     <h1>${escapeHtml(article.title)}</h1>
-    <div class="article-actions"><button onclick="showEditor('${escapeHtml(article._originalTitle)}')">編集</button>${article._edited ? '<span class="edited-note">編集済み</span>' : ""}</div>
+    <div class="article-actions"><button onclick="showEditor(decodeURIComponent('${jsArg(article._originalTitle)}'))">編集</button>${article._edited ? '<span class="edited-note">編集済み</span>' : ""}</div>
     ${notice ? `<div class="save-note">${escapeHtml(notice)}</div>` : ""}
     <div class="tagline">出典：フリー百科事典『ラスペディア』</div>
     <div class="hatnote">この記事はラスカルサーバーに関する情報をまとめた記事です。</div>
 
     ${infobox}
 
-    <p><b>${escapeHtml(article.title)}</b>は、${renderText(article.description)}</p>
+    <p><b>${escapeHtml(article.title)}</b>は、${renderInline(article.description)}</p>
 
     <div class="toc reveal">
       <div class="toc-title">目次</div>
@@ -513,49 +659,116 @@ function showArticle(title, notice) {
     </div>
 
     <h2 id="section-0" class="reveal">概要</h2>
-    <p>${renderText(article.description)}</p>
+    <div class="article-body">${renderBody(article.description)}</div>
 
     ${sections.map((section, index) => `
       <h2 id="section-${index + 1}" class="reveal">${escapeHtml(section.title)}</h2>
-      <p>${renderText(section.text)}</p>
+      <div class="article-body">${renderBody(section.text)}</div>
     `).join("")}
 
     <h2 id="section-${sections.length + 1}" class="reveal">関連項目</h2>
-    ${related.length ? `
-      <div id="articleList"></div>
-    ` : "<p>関連する記事はまだありません。</p>"}
+    ${relatedHtml(article, articles)}
 
-    <div class="catlinks">カテゴリー：${escapeHtml(article.category)}</div>
+    <div class="catlinks">カテゴリー：${categoriesHtml(article)}</div>
   `);
-
-  if (related.length) renderArticles(related);
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function parseListField(value) {
+  const seen = new Set();
+  const items = [];
+  for (const part of String(value).split(/[\n,、]/)) {
+    const item = part.trim();
+    if (item && !seen.has(item)) { seen.add(item); items.push(item); }
+  }
+  return items;
+}
+
+function parseInfoboxField(value) {
+  const rows = [];
+  for (const line of String(value).split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const match = trimmed.match(/^([^|｜]+)[|｜](.*)$/);
+    if (match) rows.push([match[1].trim(), match[2].trim()]);
+    else rows.push([trimmed, ""]);
+  }
+  return rows.filter(row => row[0]);
+}
+
+function readEditorEdit() {
+  return {
+    title: document.getElementById("editTitle").value.trim(),
+    description: document.getElementById("editDescription").value.trim(),
+    sections: bodyToSections(document.getElementById("editBody").value),
+    categories: parseListField(document.getElementById("editCategories").value),
+    related: parseListField(document.getElementById("editRelated").value),
+    infobox: parseInfoboxField(document.getElementById("editInfobox").value),
+    updatedAt: new Date().toISOString()
+  };
+}
+
+function previewArticleEdit(originalTitle) {
+  const base = findArticle(originalTitle);
+  if (!base) return;
+  const edit = readEditorEdit();
+  const article = { ...base, ...edit, category: edit.categories[0] || "未分類" };
+  const articles = getAllArticles();
+  document.getElementById("editorPreview").innerHTML = `
+    <div class="editor-preview">
+      <div class="editor-preview-label">プレビュー</div>
+      <h1>${escapeHtml(article.title)}</h1>
+      ${infoboxHtml(article)}
+      <p><b>${escapeHtml(article.title)}</b>は、${renderInline(article.description)}</p>
+      ${(article.sections || []).map(section => `
+        <h2>${escapeHtml(section.title)}</h2>
+        <div class="article-body">${renderBody(section.text)}</div>
+      `).join("")}
+      <h2>関連項目</h2>
+      ${relatedHtml(article, articles)}
+      <div class="catlinks">カテゴリー：${categoriesHtml(article)}</div>
+    </div>
+  `;
+  document.getElementById("editorPreview").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function showEditor(originalTitle) {
   currentView = "editor";
   const article = findArticle(originalTitle);
   if (!article) return;
+  const articles = getAllArticles();
   searchInput.value = "";
   setContent(`
     <div class="breadcrumb">
-      <a onclick="showHome()">メインページ</a> ＞ <a onclick="showArticle('${escapeHtml(article.title)}')">${escapeHtml(article.title)}</a> ＞ 編集
+      <a onclick="showHome()">メインページ</a> ＞ <a onclick="showArticle(decodeURIComponent('${jsArg(article.title)}'))">${escapeHtml(article.title)}</a> ＞ 編集
     </div>
     <h1>${escapeHtml(article.title)}の編集</h1>
     <div class="tagline">出典：フリー百科事典『ラスペディア』</div>
-    <form class="editor-form" onsubmit="return saveArticleEdit(event, '${escapeHtml(article._originalTitle)}')">
+    <form class="editor-form" onsubmit="return saveArticleEdit(event, decodeURIComponent('${jsArg(article._originalTitle)}'))">
       <label for="editTitle">タイトル</label>
       <input type="text" id="editTitle" value="${escapeHtml(article.title)}" required>
       <label for="editDescription">説明</label>
       <textarea id="editDescription">${escapeHtml(article.description)}</textarea>
+      <p class="editor-help">リンクは [[記事名]]、表示名を変える場合は [[記事名|表示名]]。太字は '''文字'''、斜体は ''文字''。</p>
       <label for="editBody">本文</label>
       <textarea id="editBody" class="editor-body">${escapeHtml(sectionsToBody(article.sections))}</textarea>
-      <p class="editor-help">見出しは行頭に「## 」を付けて書きます。</p>
+      <p class="editor-help">見出しは「## 見出し」、小見出しは「### 見出し」。箇条書きは行頭に「- 」、番号付きは「1. 」。表は「| 項目 | 値 |」の次の行に「|---|---|」を書きます。引用は行頭に「&gt; 」、区切り線は「----」。</p>
+      <label for="editCategories">カテゴリ</label>
+      <input type="text" id="editCategories" value="${escapeHtml((article.categories || []).join(", "))}">
+      <p class="editor-help">複数ある場合は「,」で区切ります。</p>
+      <label for="editRelated">関連項目</label>
+      <textarea id="editRelated">${escapeHtml(relatedTitles(article, articles).join("\n"))}</textarea>
+      <p class="editor-help">記事名を1行に1つ書きます。存在しない記事名は赤く表示されます。</p>
+      <label for="editInfobox">infobox項目</label>
+      <textarea id="editInfobox">${escapeHtml((article.infobox || []).map(row => row[0] + " | " + row[1]).join("\n"))}</textarea>
+      <p class="editor-help">1行に「項目 | 値」と書きます。空にするとinfoboxは表示されません。値にも [[記事名]] が使えます。</p>
       <div class="editor-buttons">
         <button type="submit" class="primary">保存</button>
-        <button type="button" onclick="showArticle('${escapeHtml(article.title)}')">キャンセル</button>
-        ${article._edited ? `<button type="button" onclick="resetArticleEdit('${escapeHtml(article._originalTitle)}')">初期状態に戻す</button>` : ""}
+        <button type="button" onclick="previewArticleEdit(decodeURIComponent('${jsArg(article._originalTitle)}'))">プレビュー</button>
+        <button type="button" onclick="showArticle(decodeURIComponent('${jsArg(article.title)}'))">キャンセル</button>
+        ${article._edited ? `<button type="button" onclick="resetArticleEdit(decodeURIComponent('${jsArg(article._originalTitle)}'))">初期状態に戻す</button>` : ""}
       </div>
+      <div id="editorPreview"></div>
     </form>
   `);
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -563,19 +776,13 @@ function showEditor(originalTitle) {
 
 async function saveArticleEdit(event, originalTitle) {
   event.preventDefault();
-  const title = document.getElementById("editTitle").value.trim();
-  if (!title) return false;
-  const edit = {
-    title: title,
-    description: document.getElementById("editDescription").value.trim(),
-    sections: bodyToSections(document.getElementById("editBody").value),
-    updatedAt: new Date().toISOString()
-  };
+  const edit = readEditorEdit();
+  if (!edit.title) return false;
   const result = await postSharedEdit(originalTitle, edit);
   const edits = loadEdits();
   edits[originalTitle] = result && result.edit ? result.edit : edit;
   saveEdits(edits);
-  showArticle(title, result ? "保存しました。" : "保存しました（この端末のみ）。");
+  showArticle(edit.title, result ? "保存しました。" : "保存しました（この端末のみ）。");
   return false;
 }
 
@@ -600,7 +807,9 @@ function showList(key) {
     skill: "スキル"
   };
   const title = titles[key] || "一覧";
-  const list = (window.LaspediaData || {})[key] || [];
+  const rawList = (window.LaspediaData || {})[key] || [];
+  const all = getAllArticles();
+  const list = rawList.map(raw => all.find(article => article._originalTitle === raw.title) || raw);
 
   searchInput.value = "";
   setContent(`
@@ -627,8 +836,10 @@ function searchArticles() {
 
   const filtered = getAllArticles().filter(article =>
     article.title.toLowerCase().includes(keyword) ||
-    article.category.toLowerCase().includes(keyword) ||
+    (article.categories || [article.category]).join(" ").toLowerCase().includes(keyword) ||
     article.description.toLowerCase().includes(keyword) ||
+    (article.related || []).join(" ").toLowerCase().includes(keyword) ||
+    (article.infobox || []).some(row => row.join(" ").toLowerCase().includes(keyword)) ||
     (article.sections || []).some(section =>
       section.title.toLowerCase().includes(keyword) ||
       section.text.toLowerCase().includes(keyword)

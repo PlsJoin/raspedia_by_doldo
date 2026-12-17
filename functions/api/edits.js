@@ -17,17 +17,23 @@ async function ensureTable(db) {
       "title TEXT NOT NULL, " +
       "description TEXT NOT NULL DEFAULT '', " +
       "sections TEXT NOT NULL DEFAULT '[]', " +
-      "updated_at TEXT NOT NULL" +
+      "updated_at TEXT NOT NULL, " +
+      "payload TEXT" +
     ")"
   ).run();
+  const info = await db.prepare("PRAGMA table_info(edits)").all();
+  const columns = (info.results || []).map(row => row.name);
+  if (!columns.includes("payload")) {
+    await db.prepare("ALTER TABLE edits ADD COLUMN payload TEXT").run();
+  }
 }
 
-function parseSections(value) {
+function parseJson(value, fallback) {
   try {
-    const sections = JSON.parse(value);
-    return Array.isArray(sections) ? sections : [];
+    const parsed = JSON.parse(value);
+    return parsed == null ? fallback : parsed;
   } catch (e) {
-    return [];
+    return fallback;
   }
 }
 
@@ -44,22 +50,59 @@ function cleanSections(value) {
   return sections;
 }
 
+function cleanStringList(value, maxItems, maxLength) {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || value.length > maxItems) return null;
+  const items = [];
+  const seen = new Set();
+  for (const raw of value) {
+    const item = String(raw == null ? "" : raw).trim();
+    if (!item) continue;
+    if (item.length > maxLength) return null;
+    if (!seen.has(item)) {
+      seen.add(item);
+      items.push(item);
+    }
+  }
+  return items;
+}
+
+function cleanInfobox(value) {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || value.length > 50) return null;
+  const rows = [];
+  for (const row of value) {
+    if (!Array.isArray(row) || row.length < 2) return null;
+    const key = String(row[0] == null ? "" : row[0]).trim();
+    const val = String(row[1] == null ? "" : row[1]).trim();
+    if (!key || key.length > 100 || val.length > 2000) return null;
+    rows.push([key, val]);
+  }
+  return rows;
+}
+
 export async function onRequestGet(context) {
   const db = context.env && context.env.DB;
   if (!db) return jsonResponse({ error: "DB binding is not configured" }, 500);
   try {
     await ensureTable(db);
     const result = await db.prepare(
-      "SELECT original_title, title, description, sections, updated_at FROM edits"
+      "SELECT original_title, title, description, sections, updated_at, payload FROM edits"
     ).all();
     const edits = {};
     for (const row of result.results || []) {
-      edits[row.original_title] = {
-        title: row.title,
-        description: row.description,
-        sections: parseSections(row.sections),
-        updatedAt: row.updated_at
-      };
+      const payload = row.payload ? parseJson(row.payload, null) : null;
+      if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+        edits[row.original_title] = { ...payload, updatedAt: row.updated_at };
+      } else {
+        const sections = parseJson(row.sections, []);
+        edits[row.original_title] = {
+          title: row.title,
+          description: row.description,
+          sections: Array.isArray(sections) ? sections : [],
+          updatedAt: row.updated_at
+        };
+      }
     }
     return jsonResponse({ edits: edits });
   } catch (e) {
@@ -73,7 +116,7 @@ export async function onRequestPost(context) {
   let body;
   try {
     const text = await context.request.text();
-    if (text.length > 200000) return jsonResponse({ error: "request too large" }, 413);
+    if (text.length > 300000) return jsonResponse({ error: "request too large" }, 413);
     body = JSON.parse(text);
   } catch (e) {
     return jsonResponse({ error: "invalid JSON" }, 400);
@@ -95,18 +138,23 @@ export async function onRequestPost(context) {
     const title = String(edit.title == null ? "" : edit.title).trim();
     const description = String(edit.description == null ? "" : edit.description).trim();
     const sections = cleanSections(edit.sections);
-    if (!title || title.length > 200 || description.length > 5000 || sections === null) {
+    const categories = cleanStringList(edit.categories, 20, 100);
+    const related = cleanStringList(edit.related, 50, 200);
+    const infobox = cleanInfobox(edit.infobox);
+    if (!title || title.length > 200 || description.length > 5000 || sections === null ||
+        categories === null || related === null || infobox === null) {
       return jsonResponse({ error: "invalid edit" }, 400);
     }
     const updatedAt = new Date().toISOString();
+    const stored = { title: title, description: description, sections: sections, updatedAt: updatedAt };
+    if (categories !== undefined) stored.categories = categories;
+    if (related !== undefined) stored.related = related;
+    if (infobox !== undefined) stored.infobox = infobox;
     await db.prepare(
-      "INSERT INTO edits (original_title, title, description, sections, updated_at) VALUES (?, ?, ?, ?, ?) " +
-      "ON CONFLICT(original_title) DO UPDATE SET title = excluded.title, description = excluded.description, sections = excluded.sections, updated_at = excluded.updated_at"
-    ).bind(originalTitle, title, description, JSON.stringify(sections), updatedAt).run();
-    return jsonResponse({
-      ok: true,
-      edit: { title: title, description: description, sections: sections, updatedAt: updatedAt }
-    });
+      "INSERT INTO edits (original_title, title, description, sections, updated_at, payload) VALUES (?, ?, ?, ?, ?, ?) " +
+      "ON CONFLICT(original_title) DO UPDATE SET title = excluded.title, description = excluded.description, sections = excluded.sections, updated_at = excluded.updated_at, payload = excluded.payload"
+    ).bind(originalTitle, title, description, JSON.stringify(sections), updatedAt, JSON.stringify(stored)).run();
+    return jsonResponse({ ok: true, edit: stored });
   } catch (e) {
     return jsonResponse({ error: "failed to save edit" }, 500);
   }
