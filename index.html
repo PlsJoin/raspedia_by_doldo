@@ -209,34 +209,56 @@ const content = document.getElementById("content");
 const searchInput = document.getElementById("searchInput");
 const PREF_KEY = "laspedia_appearance";
 const EDIT_KEY = "raspedia_edits_v1";
-const SUPABASE_CONFIG = { url: "", anonKey: "", table: "raspedia_articles" };
+let currentView = "home";
 
-function loadEdits() {
+function loadLocalEdits() {
   try {
     const saved = JSON.parse(localStorage.getItem(EDIT_KEY));
-    return saved && typeof saved === "object" ? saved : {};
+    return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
   } catch (e) {
     return {};
   }
 }
 
-function saveEdits(edits) {
-  localStorage.setItem(EDIT_KEY, JSON.stringify(edits));
+let editsCache = loadLocalEdits();
+
+function loadEdits() {
+  return { ...editsCache };
 }
 
-async function syncEditToSupabase(originalTitle, edit) {
-  if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return false;
-  const response = await fetch(SUPABASE_CONFIG.url + "/rest/v1/" + SUPABASE_CONFIG.table, {
-    method: "POST",
-    headers: {
-      "apikey": SUPABASE_CONFIG.anonKey,
-      "Authorization": "Bearer " + SUPABASE_CONFIG.anonKey,
-      "Content-Type": "application/json",
-      "Prefer": "resolution=merge-duplicates"
-    },
-    body: JSON.stringify({ original_title: originalTitle, title: edit.title, description: edit.description, sections: edit.sections, updated_at: edit.updatedAt })
-  });
-  return response.ok;
+function saveEdits(edits) {
+  editsCache = { ...edits };
+  try {
+    localStorage.setItem(EDIT_KEY, JSON.stringify(editsCache));
+  } catch (e) {}
+}
+
+async function fetchSharedEdits() {
+  try {
+    const response = await fetch("/api/edits", { cache: "no-store" });
+    if (!response.ok) return false;
+    const data = await response.json();
+    if (!data || typeof data.edits !== "object" || data.edits === null || Array.isArray(data.edits)) return false;
+    saveEdits(data.edits);
+    if (currentView === "home") showHome();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function postSharedEdit(originalTitle, edit) {
+  try {
+    const response = await fetch("/api/edits", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ originalTitle: originalTitle, edit: edit })
+    });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch (e) {
+    return null;
+  }
 }
 
 function sectionsToBody(sections) {
@@ -377,6 +399,7 @@ function indexItem(title, description) {
 }
 
 function showHome() {
+  currentView = "home";
   searchInput.value = "";
   const articles = getAllArticles();
   const byTitle = title => articles.find(article => article.title === title);
@@ -438,6 +461,7 @@ function renderArticles(list) {
 }
 
 function showArticle(title, notice) {
+  currentView = "article";
   const articles = getAllArticles();
   const article = articles.find(item => item.title === title) || articles.find(item => item._originalTitle === title);
   if (!article) return;
@@ -509,6 +533,7 @@ function showArticle(title, notice) {
 }
 
 function showEditor(originalTitle) {
+  currentView = "editor";
   const article = findArticle(originalTitle);
   if (!article) return;
   searchInput.value = "";
@@ -536,7 +561,7 @@ function showEditor(originalTitle) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function saveArticleEdit(event, originalTitle) {
+async function saveArticleEdit(event, originalTitle) {
   event.preventDefault();
   const title = document.getElementById("editTitle").value.trim();
   if (!title) return false;
@@ -546,19 +571,20 @@ function saveArticleEdit(event, originalTitle) {
     sections: bodyToSections(document.getElementById("editBody").value),
     updatedAt: new Date().toISOString()
   };
+  const result = await postSharedEdit(originalTitle, edit);
   const edits = loadEdits();
-  edits[originalTitle] = edit;
+  edits[originalTitle] = result && result.edit ? result.edit : edit;
   saveEdits(edits);
-  syncEditToSupabase(originalTitle, edit).catch(() => {});
-  showArticle(title, "保存しました。");
+  showArticle(title, result ? "保存しました。" : "保存しました（この端末のみ）。");
   return false;
 }
 
-function resetArticleEdit(originalTitle) {
+async function resetArticleEdit(originalTitle) {
+  const result = await postSharedEdit(originalTitle, null);
   const edits = loadEdits();
   delete edits[originalTitle];
   saveEdits(edits);
-  showArticle(originalTitle, "初期状態に戻しました。");
+  showArticle(originalTitle, result ? "初期状態に戻しました。" : "初期状態に戻しました（この端末のみ）。");
 }
 
 function scrollToId(id) {
@@ -567,6 +593,7 @@ function scrollToId(id) {
 }
 
 function showList(key) {
+  currentView = "list";
   const titles = {
     quest: "クエスト",
     occupation: "職業",
@@ -591,6 +618,7 @@ function showList(key) {
 }
 
 function searchArticles() {
+  currentView = "search";
   const keyword = searchInput.value.trim().toLowerCase();
   if (keyword === "") {
     showHome();
@@ -626,6 +654,7 @@ document.querySelector(".logo-box").addEventListener("keydown", event => {
 
 applyPref();
 showHome();
+fetchSharedEdits();
 </script>
 <div class="credit-mark">@Dold</div>
 </body>
