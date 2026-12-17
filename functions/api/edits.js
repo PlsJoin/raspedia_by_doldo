@@ -10,7 +10,19 @@ function jsonResponse(body, status) {
   });
 }
 
-async function ensureTable(db) {
+let tableReady = null;
+
+function ensureTable(db) {
+  if (!tableReady) {
+    tableReady = ensureTableOnce(db).catch(error => {
+      tableReady = null;
+      throw error;
+    });
+  }
+  return tableReady;
+}
+
+async function ensureTableOnce(db) {
   await db.prepare(
     "CREATE TABLE IF NOT EXISTS edits (" +
       "original_title TEXT PRIMARY KEY, " +
