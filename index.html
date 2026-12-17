@@ -7,94 +7,100 @@
 <meta name="description" content="Minecraft統合版「ラスカルサーバー」の非公式ファン百科事典。クエスト、ジョブ、職業、スキル、ダンジョン、勢力、戦争についてまとめています。">
 
 <style>
-:root{--bg:#fff;--page:#fff;--panel:#f8f9fa;--ink:#202122;--muted:#54595d;--line:#a2a9b1;--line2:#c8ccd1;--accent:#3366cc;--accent-dark:#2a4b8d;--red:#ba0000;--fs:14px}
-html[data-theme="dark"]{--bg:#101418;--page:#1b1f23;--panel:#27292d;--ink:#eaecf0;--muted:#a2a9b1;--line:#54595d;--line2:#3a3f44;--accent:#88a3e8;--accent-dark:#a6bbf5}
-html[data-size="small"]{--fs:13px} html[data-size="large"]{--fs:16px}
+:root{--ink:#202122;--muted:#54595d;--line:#a2a9b1;--line2:#c8ccd1;--panel:#f8f9fa;--accent:#3366cc;--fs:14px}
+html[data-theme="dark"]{--ink:#eaecf0;--muted:#a2a9b1;--line:#54595d;--line2:#3a3f44;--panel:#27292d;--accent:#88a3e8}
+html[data-size="small"]{--fs:13px}html[data-size="large"]{--fs:16px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;font-size:var(--fs);line-height:1.6}
-button,input{font:inherit} button{cursor:pointer;background:none;border:0;color:inherit;padding:0;text-align:left}
-a{color:var(--accent);text-decoration:none;cursor:pointer} a:hover{text-decoration:underline} a:visited{color:#6b4ba1}
-header{border-bottom:1px solid var(--line2);background:var(--bg)}
-.header-inner{max-width:1440px;margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:24px;min-height:54px}
-.logo-box{cursor:pointer;flex:0 0 auto;line-height:1.15}
-.logo-title{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:24px;letter-spacing:.02em}
+body{margin:0;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;font-size:var(--fs);line-height:1.6}
+html[data-theme="dark"] body{background:#101418}
+button,input{font:inherit}button{cursor:pointer;background:none;border:0;color:inherit;padding:0;text-align:left}
+a{color:var(--accent);text-decoration:none;cursor:pointer}a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line2)}
+html[data-theme="dark"] header{background:#101418}
+.header-inner{max-width:1600px;margin:0 auto;padding:6px 20px;display:flex;align-items:center;gap:28px;min-height:50px}
+.logo-box{cursor:pointer;flex:0 0 auto;line-height:1.1;display:flex;align-items:baseline;gap:8px}
+.logo-title{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:23px;font-weight:400}
 .logo-sub{font-size:11px;color:var(--muted)}
-.search-box{flex:0 1 420px;position:relative}
-.search-box input{width:100%;height:32px;padding:4px 32px 4px 10px;border:1px solid #72777d;border-radius:2px;background:var(--page);color:var(--ink)}
+.search-box{flex:0 1 460px;position:relative}
+.search-box input{width:100%;height:32px;padding:4px 32px 4px 10px;border:1px solid #72777d;border-radius:2px;background:#fff;color:var(--ink)}
+html[data-theme="dark"] .search-box input{background:#1b1f23}
 .search-box input:focus{outline:1px solid var(--accent);border-color:var(--accent)}
 .search-icon{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--muted);display:flex;pointer-events:none}
-.header-controls{margin-left:auto;display:flex;gap:18px;font-size:12px;white-space:nowrap}
-.control-group{display:flex;gap:6px}
-.control-group button{color:var(--accent);font-size:12px;padding:2px}
-.control-group button:hover{text-decoration:underline}
-.control-group button.active{color:var(--ink);font-weight:700}
-.layout{max-width:1440px;margin:0 auto;padding:0 24px 40px;display:grid;grid-template-columns:168px minmax(0,1fr);column-gap:36px;align-items:start}
-.sidebar{position:sticky;top:0;padding:20px 0;font-size:13px;line-height:1.5}
+.header-controls{margin-left:auto;display:flex;gap:14px;font-size:12px;white-space:nowrap}
+.control-group{display:flex;gap:5px}.control-group button{color:var(--accent);font-size:12px;padding:2px}
+.control-group button:hover{text-decoration:underline}.control-group button.active{color:var(--ink);font-weight:700}
+.layout{max-width:1600px;margin:0 auto;padding:0 20px 36px;display:grid;grid-template-columns:176px minmax(0,1fr);column-gap:28px;align-items:start}
+.sidebar{position:sticky;top:50px;padding:16px 0;font-size:13px;line-height:1.45}
 .mobile-menu{display:none}
-.portlet{margin-bottom:18px}
-.portlet h3{margin:0 0 4px;padding-bottom:3px;border-bottom:1px solid var(--line2);font-size:12px;font-weight:400;color:var(--muted)}
-.portlet a{display:block;padding:2.5px 0;color:var(--accent)}
-.portlet .sub-link{padding-left:14px}
-.content-wrap{min-width:0;max-width:1020px}
-main{padding:18px 0 8px}
-.reveal{opacity:1;transform:none}
-h1{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:28px;font-weight:400;line-height:1.3;margin:0 0 4px;padding-bottom:5px;border-bottom:1px solid var(--line)}
-h2{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:21px;font-weight:400;line-height:1.35;margin:26px 0 8px;padding-bottom:3px;border-bottom:1px solid var(--line)}
-h3{font-size:16px;margin:18px 0 5px}
-p{margin:7px 0}
-.tagline{font-size:12px;color:var(--muted);margin:2px 0 14px}
-.breadcrumb{font-size:12px;color:var(--muted);margin-bottom:8px}
-.hatnote{font-size:13px;color:var(--muted);font-style:italic;margin:8px 0 12px;padding-left:18px}
-.home-head{background:#f8fcff;border:1px solid #a7d7f9;padding:18px 20px 14px;text-align:center;margin-bottom:14px}
+.portlet{margin-bottom:16px}
+.portlet h3{margin:0 0 3px;padding-bottom:3px;border-bottom:1px solid var(--line2);font-size:12px;font-weight:400;color:var(--muted)}
+.portlet a{display:block;padding:2px 0}
+.portlet .sub-link{padding-left:12px}
+.content-wrap{min-width:0}
+main{padding:14px 0 4px}
+.page-tabs{display:flex;gap:0;border-bottom:1px solid var(--line);font-size:13px;margin-bottom:10px}
+.page-tabs span{padding:4px 10px;color:var(--muted)}
+.page-tabs .active{color:var(--ink);border:1px solid var(--line);border-bottom:1px solid #fff;margin-bottom:-1px;background:#fff}
+html[data-theme="dark"] .page-tabs .active{background:#101418;border-bottom-color:#101418}
+h1{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:28px;font-weight:400;line-height:1.3;margin:0 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+h2{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:21px;font-weight:400;line-height:1.35;margin:24px 0 7px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:16px 0 4px}
+p{margin:6px 0}
+.tagline{font-size:12px;color:var(--muted);margin:2px 0 12px}
+.breadcrumb{font-size:12px;color:var(--muted);margin-bottom:6px}
+.hatnote{font-size:13px;color:var(--muted);font-style:italic;margin:6px 0 10px;padding-left:16px}
+.home-head{background:#f8fcff;border:1px solid #a7d7f9;padding:12px 16px 10px;text-align:center;margin-bottom:12px}
 html[data-theme="dark"] .home-head{background:var(--panel);border-color:var(--line)}
-.home-label{font-size:13px;color:var(--muted)}
-.home-title{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:30px;line-height:1.3;margin:2px 0}
-.home-lead{margin:6px auto 0;max-width:720px}
-.featured{display:block;width:100%;margin-top:14px;padding:10px 14px;background:var(--page);border:1px solid var(--line2);text-align:left}
-.featured small{display:block;font-size:12px;color:var(--muted);font-weight:700}
-.featured strong{display:block;font-size:16px;color:var(--accent);font-weight:700;margin:2px 0}
-.featured:hover strong{text-decoration:underline}
-.featured span span{color:var(--ink)}
-.featured-arrow,.index-arrow{display:none}
-#content:has(.home-head) h2{font-family:inherit;font-size:15px;font-weight:700;background:#eaecf0;border:1px solid var(--line2);padding:5px 9px;margin:18px 0 8px}
-html[data-theme="dark"] #content:has(.home-head) h2{background:var(--panel)}
-.index-list{columns:2;column-gap:36px}
-.index-item,.article-item{display:block;width:100%;position:relative;padding:3px 0 3px 18px;break-inside:avoid}
-.index-item::before,.article-item::before{content:"・";position:absolute;left:2px;color:var(--muted)}
-.index-title,.article-title{color:var(--accent);font-size:14px}
+.home-label{font-size:13px}
+.home-title{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:28px;line-height:1.3;margin:1px 0}
+.home-lead{margin:4px auto 0;max-width:760px;font-size:13px}
+.home-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.home-box{border:1px solid var(--line2)}
+.home-box h2{font-family:inherit;font-size:15px;font-weight:700;background:#eaecf0;border:0;border-bottom:1px solid var(--line2);padding:5px 9px;margin:0}
+html[data-theme="dark"] .home-box h2{background:var(--panel)}
+.home-box .index-list{padding:6px 10px}
+.featured{display:inline;color:var(--accent);font-size:14px}
+.featured:hover{text-decoration:underline}
+.featured small,.featured-arrow,.index-arrow{display:none}
+.featured strong{font-weight:400}
+.featured span span{display:none}
+.index-list{margin:0;padding:0;list-style:none}
+.index-item,.article-item{display:block;width:100%;position:relative;padding:2px 0 2px 16px}
+.index-item::before,.article-item::before{content:"・";position:absolute;left:1px;color:var(--muted)}
+.index-title,.article-title{color:var(--accent)}
 .index-item:hover .index-title,.article-item:hover .article-title{text-decoration:underline}
-.index-desc{display:inline;color:var(--ink);font-size:13px}
-.index-desc::before{content:" - "}
-.article-category{margin-left:8px;font-size:12px;color:var(--muted)}
-.infobox{float:right;clear:right;width:300px;margin:4px 0 18px 24px;border:1px solid var(--line);background:var(--panel);font-size:13px;line-height:1.5}
-.ib-title{background:#eaecf0;padding:6px 10px;text-align:center;font-weight:700;font-size:15px}
+.index-desc{display:inline;font-size:13px}.index-desc::before{content:" - "}
+.article-category{margin-left:7px;font-size:12px;color:var(--muted)}
+#articleList{columns:3;column-gap:32px}
+#articleList .article-item{break-inside:avoid}
+.infobox{float:right;clear:right;width:300px;margin:4px 0 16px 22px;border:1px solid var(--line);background:var(--panel);font-size:13px;line-height:1.5}
+.ib-title{background:#eaecf0;padding:5px 9px;text-align:center;font-weight:700;font-size:15px}
 html[data-theme="dark"] .ib-title{background:#2e3136}
 .infobox table{width:100%;border-collapse:collapse}
-.infobox th,.infobox td{padding:5px 10px;border-top:1px solid var(--line2);text-align:left;vertical-align:top}
-.infobox th{width:104px}
-.toc{display:table;min-width:240px;max-width:100%;margin:16px 0;padding:10px 16px;border:1px solid var(--line);background:var(--panel);font-size:13px}
-.toc-title{font-weight:700;text-align:center;margin-bottom:4px}
-.toc ol{margin:0;padding-left:1.5em}.toc li{margin:2px 0}
-.catlinks{clear:both;margin-top:32px;padding:6px 10px;border:1px solid var(--line);background:var(--panel);font-size:13px}
-.notice{margin:16px 0;padding:10px 14px;border:1px solid var(--line);background:var(--panel)}
+.infobox th,.infobox td{padding:4px 9px;border-top:1px solid var(--line2);text-align:left;vertical-align:top}
+.infobox th{width:100px}
+.toc{display:table;min-width:230px;max-width:100%;margin:14px 0;padding:8px 14px;border:1px solid var(--line);background:var(--panel);font-size:13px}
+.toc-title{font-weight:700;text-align:center;margin-bottom:3px}
+.toc ol{margin:0;padding-left:1.5em}.toc li{margin:1px 0}
+.catlinks{clear:both;margin-top:28px;padding:5px 9px;border:1px solid var(--line);background:var(--panel);font-size:13px}
+.notice{margin:14px 0;padding:9px 12px;border:1px solid var(--line);background:var(--panel)}
 .search-result-count{color:var(--muted)}
-footer{border-top:1px solid var(--line2);margin-top:24px;padding-top:12px;font-size:12px;color:var(--muted)}
-.official-link{margin-top:6px}
+footer{border-top:1px solid var(--line2);margin-top:20px;padding-top:10px;font-size:12px;color:var(--muted)}
+.official-link{margin-top:5px}
 @media(max-width:900px){
- .header-inner{flex-wrap:wrap;padding:8px 14px;gap:8px 14px}
- .logo-title{font-size:21px}.logo-sub{display:none}
- .header-controls{margin-left:auto}
+ .header-inner{flex-wrap:wrap;padding:6px 12px;gap:6px 12px}
+ .logo-title{font-size:20px}.logo-sub{display:none}
  .search-box{order:3;flex:1 0 100%}
- .layout{grid-template-columns:minmax(0,1fr);padding:0 14px 32px}
- .sidebar{position:static;padding:10px 0 0}
- .mobile-menu{display:block;width:100%;padding:8px 10px;border:1px solid var(--line2);background:var(--panel)}
+ .layout{grid-template-columns:minmax(0,1fr);padding:0 12px 28px}
+ .sidebar{position:static;padding:8px 0 0}
+ .mobile-menu{display:block;width:100%;padding:7px 9px;border:1px solid var(--line2);background:var(--panel)}
  .sidebar.mobile-hidden .portlet{display:none}
- .portlet{margin-top:14px}
- main{padding-top:14px}
- .index-list{columns:1}
- .infobox{float:none;width:100%;margin:14px 0}
+ .portlet{margin-top:12px}
+ .home-columns{grid-template-columns:1fr}
+ #articleList{columns:1}
+ .infobox{float:none;width:100%;margin:12px 0}
  .toc{display:block;min-width:0}
- h1{font-size:25px}.home-title{font-size:26px}
+ h1{font-size:24px}.home-title{font-size:24px}
 }
 </style>
 </head>
@@ -159,6 +165,7 @@ footer{border-top:1px solid var(--line2);margin-top:24px;padding-top:12px;font-s
 
   <div class="content-wrap">
     <main>
+      <div class="page-tabs"><span class="active">ページ</span><span>ノート</span></div>
       <div id="content"></div>
     </main>
 
@@ -293,31 +300,29 @@ function showHome() {
       <div class="home-label">ラスカルサーバー 非公式ファン百科事典</div>
       <div class="home-title">ラスペディア</div>
       <p class="home-lead">クエスト、ジョブ、職業、スキル、ダンジョン、勢力、戦争。ラスカルサーバーの仕組みを、記事ごとにまとめています。</p>
-      <button class="featured reveal" onclick="showArticle('ラスカルサーバーとは')">
-        <span>
-          <small>まず読む記事</small>
-          <strong>ラスカルサーバーとは</strong>
-          <span>統合版とJAVA版に対応したSMPサーバーです。参加方法もここにまとめています。</span>
-        </span>
-        <span class="featured-arrow" aria-hidden="true">›</span>
-      </button>
+      <p>まず読む記事：<button class="featured" onclick="showArticle('ラスカルサーバーとは')"><strong>ラスカルサーバーとは</strong></button></p>
     </div>
 
-    <h2 class="reveal">クエスト</h2>
-    <div class="index-list">
-      ${indexItem("クエスト", byTitle("クエスト")?.description || "")}
-      ${indexItem("デイリークエスト", byTitle("デイリークエスト")?.description || "")}
-      ${indexItem("ウィークリークエスト", byTitle("ウィークリークエスト")?.description || "")}
-    </div>
-
-    <h2 class="reveal">ゲームシステム</h2>
-    <div class="index-list">
-      ${indexItem("ジョブ", byTitle("ジョブ")?.description || "")}
-      ${indexItem("職業", byTitle("職業")?.description || "")}
-      ${indexItem("スキル", byTitle("スキル")?.description || "")}
-      ${indexItem("ダンジョン", byTitle("ダンジョン")?.description || "")}
-      ${indexItem("勢力", byTitle("勢力")?.description || "")}
-      ${indexItem("戦争", byTitle("戦争")?.description || "")}
+    <div class="home-columns">
+      <section class="home-box">
+        <h2>クエスト</h2>
+        <div class="index-list">
+          ${indexItem("クエスト", byTitle("クエスト")?.description || "")}
+          ${indexItem("デイリークエスト", byTitle("デイリークエスト")?.description || "")}
+          ${indexItem("ウィークリークエスト", byTitle("ウィークリークエスト")?.description || "")}
+        </div>
+      </section>
+      <section class="home-box">
+        <h2>ゲームシステム</h2>
+        <div class="index-list">
+          ${indexItem("ジョブ", byTitle("ジョブ")?.description || "")}
+          ${indexItem("職業", byTitle("職業")?.description || "")}
+          ${indexItem("スキル", byTitle("スキル")?.description || "")}
+          ${indexItem("ダンジョン", byTitle("ダンジョン")?.description || "")}
+          ${indexItem("勢力", byTitle("勢力")?.description || "")}
+          ${indexItem("戦争", byTitle("戦争")?.description || "")}
+        </div>
+      </section>
     </div>
 
     <h2 class="reveal">記事一覧</h2>
