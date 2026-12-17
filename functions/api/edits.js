@@ -38,6 +38,36 @@ async function ensureTableOnce(db) {
   if (!columns.includes("payload")) {
     await db.prepare("ALTER TABLE edits ADD COLUMN payload TEXT").run();
   }
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS edit_history (" +
+      "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+      "original_title TEXT NOT NULL, " +
+      "action TEXT NOT NULL, " +
+      "previous_payload TEXT, " +
+      "new_payload TEXT, " +
+      "created_at TEXT NOT NULL" +
+    ")"
+  ).run();
+}
+
+async function currentPayload(db, originalTitle) {
+  const row = await db.prepare(
+    "SELECT title, description, sections, updated_at, payload FROM edits WHERE original_title = ?"
+  ).bind(originalTitle).first();
+  if (!row) return null;
+  if (row.payload) return row.payload;
+  return JSON.stringify({
+    title: row.title,
+    description: row.description,
+    sections: parseJson(row.sections, []),
+    updatedAt: row.updated_at
+  });
+}
+
+async function recordHistory(db, originalTitle, action, previousPayload, newPayload) {
+  await db.prepare(
+    "INSERT INTO edit_history (original_title, action, previous_payload, new_payload, created_at) VALUES (?, ?, ?, ?, ?)"
+  ).bind(originalTitle, action, previousPayload, newPayload, new Date().toISOString()).run();
 }
 
 function parseJson(value, fallback) {
@@ -140,7 +170,11 @@ export async function onRequestPost(context) {
   try {
     await ensureTable(db);
     if (body.edit === null) {
+      const previousPayload = await currentPayload(db, originalTitle);
       await db.prepare("DELETE FROM edits WHERE original_title = ?").bind(originalTitle).run();
+      if (previousPayload !== null) {
+        await recordHistory(db, originalTitle, "delete", previousPayload, null);
+      }
       return jsonResponse({ ok: true, deleted: true });
     }
     const edit = body.edit;
@@ -162,10 +196,12 @@ export async function onRequestPost(context) {
     if (categories !== undefined) stored.categories = categories;
     if (related !== undefined) stored.related = related;
     if (infobox !== undefined) stored.infobox = infobox;
+    const previousPayload = await currentPayload(db, originalTitle);
     await db.prepare(
       "INSERT INTO edits (original_title, title, description, sections, updated_at, payload) VALUES (?, ?, ?, ?, ?, ?) " +
       "ON CONFLICT(original_title) DO UPDATE SET title = excluded.title, description = excluded.description, sections = excluded.sections, updated_at = excluded.updated_at, payload = excluded.payload"
     ).bind(originalTitle, title, description, JSON.stringify(sections), updatedAt, JSON.stringify(stored)).run();
+    await recordHistory(db, originalTitle, "save", previousPayload, JSON.stringify(stored));
     return jsonResponse({ ok: true, edit: stored });
   } catch (e) {
     return jsonResponse({ error: "failed to save edit" }, 500);
