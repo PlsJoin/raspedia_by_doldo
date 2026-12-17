@@ -102,6 +102,22 @@ footer{border-top:1px solid var(--line2);margin-top:20px;padding-top:10px;font-s
  .toc{display:block;min-width:0}
  h1{font-size:24px}.home-title{font-size:24px}
 }
+.article-actions{text-align:right;font-size:13px;margin:-2px 0 6px}
+.article-actions button{color:var(--accent);padding:2px 4px}
+.article-actions button:hover{text-decoration:underline}
+.edited-note{font-size:12px;color:var(--muted);margin-left:8px}
+.editor-form label{display:block;font-weight:700;margin:16px 0 4px}
+.editor-form input[type="text"],.editor-form textarea{width:100%;padding:7px 9px;border:1px solid #72777d;border-radius:2px;background:#fff;color:var(--ink);font:inherit;line-height:1.6}
+html[data-theme="dark"] .editor-form input[type="text"],html[data-theme="dark"] .editor-form textarea{background:#1b1f23}
+.editor-form textarea{min-height:90px;resize:vertical}
+.editor-form textarea.editor-body{min-height:320px}
+.editor-help{font-size:12px;color:var(--muted);margin:4px 0 0}
+.editor-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
+.editor-buttons button{padding:6px 16px;border:1px solid #72777d;border-radius:2px;background:var(--panel);color:var(--ink);font-weight:700}
+.editor-buttons button.primary{background:#3366cc;border-color:#3366cc;color:#fff}
+.editor-buttons button:hover{filter:brightness(.96)}
+.save-note{margin:12px 0;padding:8px 12px;border:1px solid #a7d7f9;background:#f5faff;font-size:13px}
+html[data-theme="dark"] .save-note{background:var(--panel);border-color:var(--line)}
 .credit-mark{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:200;pointer-events:none;background:#000;color:#fff;padding:6px 12px;font-size:13px;letter-spacing:.04em}
 </style>
 </head>
@@ -192,14 +208,79 @@ footer{border-top:1px solid var(--line2);margin-top:20px;padding-top:10px;font-s
 const content = document.getElementById("content");
 const searchInput = document.getElementById("searchInput");
 const PREF_KEY = "laspedia_appearance";
+const EDIT_KEY = "raspedia_edits_v1";
+const SUPABASE_CONFIG = { url: "", anonKey: "", table: "raspedia_articles" };
+
+function loadEdits() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(EDIT_KEY));
+    return saved && typeof saved === "object" ? saved : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveEdits(edits) {
+  localStorage.setItem(EDIT_KEY, JSON.stringify(edits));
+}
+
+async function syncEditToSupabase(originalTitle, edit) {
+  if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return false;
+  const response = await fetch(SUPABASE_CONFIG.url + "/rest/v1/" + SUPABASE_CONFIG.table, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_CONFIG.anonKey,
+      "Authorization": "Bearer " + SUPABASE_CONFIG.anonKey,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates"
+    },
+    body: JSON.stringify({ original_title: originalTitle, title: edit.title, description: edit.description, sections: edit.sections, updated_at: edit.updatedAt })
+  });
+  return response.ok;
+}
+
+function sectionsToBody(sections) {
+  return (sections || []).map(section => "## " + section.title + "\n" + section.text).join("\n\n");
+}
+
+function bodyToSections(body) {
+  const sections = [];
+  let current = null;
+  for (const line of String(body).split("\n")) {
+    if (line.startsWith("## ")) {
+      if (current) sections.push(current);
+      current = { title: line.slice(3).trim() || "本文", text: "" };
+    } else if (current) {
+      current.text += (current.text ? "\n" : "") + line;
+    } else if (line.trim()) {
+      current = { title: "本文", text: line };
+    }
+  }
+  if (current) sections.push(current);
+  return sections.map(section => ({ title: section.title, text: section.text.trim() })).filter(section => section.text);
+}
 
 function getAllArticles() {
   const data = window.LaspediaData || {};
+  const edits = loadEdits();
   const list = [];
   for (const key of Object.keys(data)) {
-    if (Array.isArray(data[key])) list.push(...data[key]);
+    if (!Array.isArray(data[key])) continue;
+    for (const article of data[key]) {
+      const edit = edits[article.title];
+      if (edit) {
+        list.push({ ...article, title: edit.title || article.title, description: edit.description ?? article.description, sections: Array.isArray(edit.sections) ? edit.sections : article.sections, _originalTitle: article.title, _edited: true });
+      } else {
+        list.push({ ...article, _originalTitle: article.title, _edited: false });
+      }
+    }
   }
   return list;
+}
+
+function findArticle(title) {
+  const articles = getAllArticles();
+  return articles.find(item => item.title === title) || articles.find(item => item._originalTitle === title);
 }
 
 function loadPref() {
@@ -254,6 +335,10 @@ function escapeHtml(text) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+function renderText(text) {
+  return escapeHtml(text).replace(/\n/g, "<br>");
 }
 
 function setContent(html) {
@@ -352,9 +437,9 @@ function renderArticles(list) {
   observeReveals();
 }
 
-function showArticle(title) {
+function showArticle(title, notice) {
   const articles = getAllArticles();
-  const article = articles.find(item => item.title === title);
+  const article = articles.find(item => item.title === title) || articles.find(item => item._originalTitle === title);
   if (!article) return;
 
   searchInput.value = "";
@@ -385,12 +470,14 @@ function showArticle(title) {
     </div>
 
     <h1>${escapeHtml(article.title)}</h1>
+    <div class="article-actions"><button onclick="showEditor('${escapeHtml(article._originalTitle)}')">編集</button>${article._edited ? '<span class="edited-note">編集済み</span>' : ""}</div>
+    ${notice ? `<div class="save-note">${escapeHtml(notice)}</div>` : ""}
     <div class="tagline">出典：フリー百科事典『ラスペディア』</div>
     <div class="hatnote">この記事はラスカルサーバーに関する情報をまとめた記事です。</div>
 
     ${infobox}
 
-    <p><b>${escapeHtml(article.title)}</b>は、${escapeHtml(article.description)}</p>
+    <p><b>${escapeHtml(article.title)}</b>は、${renderText(article.description)}</p>
 
     <div class="toc reveal">
       <div class="toc-title">目次</div>
@@ -402,11 +489,11 @@ function showArticle(title) {
     </div>
 
     <h2 id="section-0" class="reveal">概要</h2>
-    <p>${escapeHtml(article.description)}</p>
+    <p>${renderText(article.description)}</p>
 
     ${sections.map((section, index) => `
       <h2 id="section-${index + 1}" class="reveal">${escapeHtml(section.title)}</h2>
-      <p>${escapeHtml(section.text)}</p>
+      <p>${renderText(section.text)}</p>
     `).join("")}
 
     <h2 id="section-${sections.length + 1}" class="reveal">関連項目</h2>
@@ -419,6 +506,59 @@ function showArticle(title) {
 
   if (related.length) renderArticles(related);
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showEditor(originalTitle) {
+  const article = findArticle(originalTitle);
+  if (!article) return;
+  searchInput.value = "";
+  setContent(`
+    <div class="breadcrumb">
+      <a onclick="showHome()">メインページ</a> ＞ <a onclick="showArticle('${escapeHtml(article.title)}')">${escapeHtml(article.title)}</a> ＞ 編集
+    </div>
+    <h1>${escapeHtml(article.title)}の編集</h1>
+    <div class="tagline">出典：フリー百科事典『ラスペディア』</div>
+    <form class="editor-form" onsubmit="return saveArticleEdit(event, '${escapeHtml(article._originalTitle)}')">
+      <label for="editTitle">タイトル</label>
+      <input type="text" id="editTitle" value="${escapeHtml(article.title)}" required>
+      <label for="editDescription">説明</label>
+      <textarea id="editDescription">${escapeHtml(article.description)}</textarea>
+      <label for="editBody">本文</label>
+      <textarea id="editBody" class="editor-body">${escapeHtml(sectionsToBody(article.sections))}</textarea>
+      <p class="editor-help">見出しは行頭に「## 」を付けて書きます。</p>
+      <div class="editor-buttons">
+        <button type="submit" class="primary">保存</button>
+        <button type="button" onclick="showArticle('${escapeHtml(article.title)}')">キャンセル</button>
+        ${article._edited ? `<button type="button" onclick="resetArticleEdit('${escapeHtml(article._originalTitle)}')">初期状態に戻す</button>` : ""}
+      </div>
+    </form>
+  `);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function saveArticleEdit(event, originalTitle) {
+  event.preventDefault();
+  const title = document.getElementById("editTitle").value.trim();
+  if (!title) return false;
+  const edit = {
+    title: title,
+    description: document.getElementById("editDescription").value.trim(),
+    sections: bodyToSections(document.getElementById("editBody").value),
+    updatedAt: new Date().toISOString()
+  };
+  const edits = loadEdits();
+  edits[originalTitle] = edit;
+  saveEdits(edits);
+  syncEditToSupabase(originalTitle, edit).catch(() => {});
+  showArticle(title, "保存しました。");
+  return false;
+}
+
+function resetArticleEdit(originalTitle) {
+  const edits = loadEdits();
+  delete edits[originalTitle];
+  saveEdits(edits);
+  showArticle(originalTitle, "初期状態に戻しました。");
 }
 
 function scrollToId(id) {
